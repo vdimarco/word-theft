@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Word Theft — Real-Time Territory Battle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@600;700;800&amp;display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #050811;
+      color: #F8FAFC;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      background: radial-gradient(circle at 50% 0%, #111827 0%, #070A12 65%);
+      border-left: 1px solid rgba(255, 255, 255, 0.06);
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 0 70px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    #board-wrap {
+      touch-action: none;
+    }
+
+    .tile-card {
+      transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+                  background-color 0.16s ease,
+                  border-color 0.16s ease,
+                  box-shadow 0.16s ease;
+    }
+
+    @keyframes claimPop {
+      0% { transform: scale(0.84); }
+      60% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+    .anim-claim {
+      animation: claimPop 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+
+    @keyframes modalPop {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .anim-modal {
+      animation: modalPop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
+    }
+
+    @keyframes floatBonus {
+      0% { opacity: 1; transform: translateY(0) scale(0.95); }
+      100% { opacity: 0; transform: translateY(-22px) scale(1.1); }
+    }
+    .anim-bonus {
+      animation: floatBonus 0.95s ease-out forwards;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, system-ui, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.-top-2{top:-0.5rem}.left-1\/2{left:50%}.right-6{right:1.5rem}.top-0{top:0px}.top-16{top:4rem}.z-0{z-index:0}.z-10{z-index:10}.z-20{z-index:20}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-3\.5{margin-bottom:0.875rem}.mb-4{margin-bottom:1rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-square{aspect-ratio:1 / 1}.h-1\.5{height:0.375rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-8{height:2rem}.h-full{height:100%}.max-h-\[92dvh\]{max-height:92dvh}.min-h-\[24px\]{min-height:24px}.min-h-\[42px\]{min-height:42px}.w-1\.5{width:0.375rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-2\.5{width:0.625rem}.w-4{width:1rem}.w-8{width:2rem}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-\[360px\]{max-width:360px}.max-w-\[380px\]{max-width:380px}.max-w-\[410px\]{max-width:410px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-2{--tw-translate-y:-0.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-0{--tw-translate-y:0px;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.grid-rows-5{grid-template-rows:repeat(5, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-cyan-400\/50{border-color:rgb(34 211 238 / 0.5)}.border-cyan-500\/40{border-color:rgb(6 182 212 / 0.4)}.border-emerald-400\/50{border-color:rgb(52 211 153 / 0.5)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-rose-500\/40{border-color:rgb(244 63 94 / 0.4)}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/80{border-color:rgb(51 65 85 / 0.8)}.border-slate-700\/90{border-color:rgb(51 65 85 / 0.9)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.border-slate-800\/90{border-color:rgb(30 41 59 / 0.9)}.border-cyan-400{--tw-border-opacity:1;border-color:rgb(34 211 238 / var(--tw-border-opacity, 1))}.bg-\[\#070A12\]\/90{background-color:rgb(7 10 18 / 0.9)}.bg-\[\#090D16\]{--tw-bg-opacity:1;background-color:rgb(9 13 22 / var(--tw-bg-opacity, 1))}.bg-\[\#0B111E\]{--tw-bg-opacity:1;background-color:rgb(11 17 30 / var(--tw-bg-opacity, 1))}.bg-\[\#0F1624\]{--tw-bg-opacity:1;background-color:rgb(15 22 36 / var(--tw-bg-opacity, 1))}.bg-\[\#111827\]{--tw-bg-opacity:1;background-color:rgb(17 24 39 / var(--tw-bg-opacity, 1))}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-cyan-400{--tw-bg-opacity:1;background-color:rgb(34 211 238 / var(--tw-bg-opacity, 1))}.bg-cyan-500\/15{background-color:rgb(6 182 212 / 0.15)}.bg-cyan-500\/20{background-color:rgb(6 182 212 / 0.2)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.bg-rose-500\/15{background-color:rgb(244 63 94 / 0.15)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800\/70{background-color:rgb(30 41 59 / 0.7)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-transparent{background-color:transparent}.bg-\[\#131C2E\]{--tw-bg-opacity:1;background-color:rgb(19 28 46 / var(--tw-bg-opacity, 1))}.bg-cyan-500{--tw-bg-opacity:1;background-color:rgb(6 182 212 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-l{background-image:linear-gradient(to left, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-cyan-400{--tw-gradient-from:#22d3ee var(--tw-gradient-from-position);--tw-gradient-to:rgb(34 211 238 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cyan-500{--tw-gradient-from:#06b6d4 var(--tw-gradient-from-position);--tw-gradient-to:rgb(6 182 212 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-400{--tw-gradient-from:#34d399 var(--tw-gradient-from-position);--tw-gradient-to:rgb(52 211 153 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-rose-500{--tw-gradient-from:#f43f5e var(--tw-gradient-from-position);--tw-gradient-to:rgb(244 63 94 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-blue-500{--tw-gradient-to:#3b82f6 var(--tw-gradient-to-position)}.to-blue-600{--tw-gradient-to:#2563eb var(--tw-gradient-to-position)}.to-cyan-300{--tw-gradient-to:#67e8f9 var(--tw-gradient-to-position)}.to-cyan-400{--tw-gradient-to:#22d3ee var(--tw-gradient-to-position)}.to-rose-400{--tw-gradient-to:#fb7185 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pb-1{padding-bottom:0.25rem}.pb-2\.5{padding-bottom:0.625rem}.pt-2{padding-top:0.5rem}.pt-3\.5{padding-top:0.875rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:JetBrains Mono, monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-\[0\.18em\]{letter-spacing:0.18em}.tracking-\[0\.25em\]{letter-spacing:0.25em}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-cyan-200{--tw-text-opacity:1;color:rgb(165 243 252 / var(--tw-text-opacity, 1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139 / var(--tw-placeholder-opacity, 1))}.opacity-0{opacity:0}.opacity-75{opacity:0.75}.opacity-100{opacity:1}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_8px_\#22d3ee\]{--tw-shadow:0 0 8px #22d3ee;--tw-shadow-colored:0 0 8px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_8px_\#f43f5e\]{--tw-shadow:0 0 8px #f43f5e;--tw-shadow-colored:0 0 8px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-cyan-500\/20{--tw-shadow-color:rgb(6 182 212 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-cyan-500\/25{--tw-shadow-color:rgb(6 182 212 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-cyan-500\/15{--tw-shadow-color:rgb(6 182 212 / 0.15);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-150{transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.focus-within\:border-cyan-400:focus-within{--tw-border-opacity:1;border-color:rgb(34 211 238 / var(--tw-border-opacity, 1))}.hover\:bg-cyan-500\/30:hover{background-color:rgb(6 182 212 / 0.3)}.hover\:bg-emerald-500\/30:hover{background-color:rgb(16 185 129 / 0.3)}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:text-cyan-300:hover{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-slate-200:hover{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.hover\:brightness-110:hover{--tw-brightness:brightness(1.1);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.focus\:border-cyan-400:focus{--tw-border-opacity:1;border-color:rgb(34 211 238 / var(--tw-border-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:text-\[26px\]{font-size:26px}}</style></head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="px-4 pt-3.5 pb-2.5 flex items-center justify-between border-b border-slate-800/80 bg-[#070A12]/90 backdrop-blur-md sticky top-0 z-20">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 font-black text-slate-950 text-sm">
+          W
+        </div>
+        <div>
+          <h1 class="text-sm font-black tracking-wider uppercase text-white leading-none">Word Theft</h1>
+          <p id="mode-label" class="text-[10px] font-bold text-slate-400 mt-0.5">Solo Conquest • Daily</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <div id="timer-pill" class="px-3 py-1 rounded-full bg-slate-900 border border-slate-700 font-mono text-sm font-black text-amber-400 tracking-wider shadow-inner">
+          75.0s
+        </div>
+        <button id="btn-mute" onclick="toggleMute()" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 active:scale-95 transition flex items-center justify-center" title="Toggle Sound">
+          <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zm4.54 3.46a5 5 0 010 7.07m2.83-9.9a9 9 0 010 12.73"></path></svg>
+          <svg id="icon-sound-off" class="w-4 h-4 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zm12 4l-6 6m0-6l6 6"></path></svg>
+        </button>
+        <button onclick="openSetupModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-200 hover:bg-slate-800 active:scale-95 transition">
+          Setup
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Playable Stage -->
+    <main class="flex-1 flex flex-col justify-between px-3.5 py-3 gap-2.5">
+      <!-- Territory HUD & Tug-of-War Bar -->
+      <section class="bg-[#0F1624] border border-slate-800/90 rounded-2xl p-3 shadow-lg">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
+            <span id="hud-left-label" class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">Tiles</span>
+            <span id="you-score" class="font-mono text-lg font-black text-white">0</span>
+          </div>
+
+          <div class="text-[10px] font-bold uppercase tracking-widest text-slate-500">
+            <span id="neutral-score">25</span> open
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="ai-score" class="font-mono text-lg font-black text-white">0</span>
+            <span id="hud-right-label" class="text-xs font-extrabold uppercase tracking-wider text-rose-400">Rival</span>
+            <span id="hud-right-dot" class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></span>
+          </div>
+        </div>
+
+        <!-- Tug-of-War Progress Bar -->
+        <div class="h-2.5 w-full bg-slate-900 rounded-full overflow-hidden flex border border-slate-800">
+          <div id="bar-you" class="h-full bg-gradient-to-r from-cyan-500 to-cyan-300 transition-all duration-300" style="width: 0%"></div>
+          <div id="bar-neutral" class="h-full bg-slate-800/70 transition-all duration-300" style="width: 100%"></div>
+          <div id="bar-ai" class="h-full bg-gradient-to-l from-rose-500 to-rose-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Live Feed Ticker -->
+        <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] min-h-[24px] gap-2">
+          <div id="ticker-text" class="text-slate-400 truncate flex-1">
+            Drag across connected letters to claim tiles!
+          </div>
+          <div id="rival-status-badge" class="hidden shrink-0 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider"></div>
+          <div id="words-count" class="font-mono text-[10px] font-bold text-slate-400 shrink-0">0 words</div>
+        </div>
+      </section>
+
+      <!-- Live Word Drag Indicator Pill -->
+      <section class="flex items-center justify-center min-h-[42px] relative">
+        <div id="drag-pill" class="px-4 py-1.5 rounded-full bg-[#111827] border border-slate-700/90 flex items-center gap-2.5 shadow-md transition-all duration-150">
+          <span id="drag-word" class="font-mono text-base font-black tracking-[0.18em] text-slate-500">DRAG TO SPELL</span>
+          <span id="drag-badge" class="hidden text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full"></span>
+        </div>
+        <div id="bonus-floater" class="pointer-events-none absolute -top-2 right-6 font-mono text-xs font-black text-emerald-400 hidden"></div>
+      </section>
+
+      <!-- 5x5 Interactive Grid + SVG Path Overlay -->
+      <section class="relative w-full aspect-square max-w-[410px] mx-auto my-auto">
+        <div id="board-wrap" class="relative w-full h-full p-1.5 rounded-3xl bg-[#0B111E] border border-slate-800/90 shadow-2xl">
+          <svg id="drag-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+          <div id="grid-cells" class="grid grid-cols-5 grid-rows-5 gap-2 w-full h-full relative z-0">
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>M</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>I</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>T</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>S</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>J</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>U</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>Y</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>R</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>E</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>O</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>J</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>O</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>S</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>I</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>S</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>W</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>D</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>X</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>O</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>E</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>E</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>A</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>V</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>S</span>
+
+      </div>
+
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] bg-[#131C2E] border-slate-700/80 text-slate-100 ">
+        <span>E</span>
+
+      </div>
+    </div>
+        </div>
+      </section>
+
+      <!-- Compact Bottom Rule Hint -->
+      <footer class="text-center px-2 pb-1">
+        <p id="rule-hint" class="text-[11px] text-slate-400 leading-snug">
+          Release to auto-claim. Conquer all <strong class="text-cyan-300">25 tiles</strong> to clear each Wave!
+        </p>
+      </footer>
+    </main>
+
+    <!-- Floating Toast -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-200 opacity-0 -translate-y-2">
+      <div id="toast-inner" class="px-4 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-white text-xs font-bold shadow-2xl whitespace-nowrap">Room code KVVMD4 copied!</div>
+    </div>
+
+    <!-- Setup / Match Launch Modal -->
+    <div id="setup-modal" class="fixed inset-0 z-40 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+      <div class="bg-[#111827] w-full max-w-[380px] rounded-3xl p-5 border border-slate-700/80 shadow-2xl anim-modal max-h-[92dvh] overflow-y-auto">
+        <div class="text-center mb-4">
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 font-black text-xl shadow-lg shadow-cyan-500/25 mb-2">
+            W
+          </div>
+          <h2 class="text-xl font-black text-white tracking-tight">WORD THEFT</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Real-Time Territory Word Battle</p>
+        </div>
+
+        <!-- Game Mode Selector -->
+        <div class="mb-3.5">
+          <label class="block text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1.5">Game Mode</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="arena-solo" onclick="setArena('solo')" class="py-2.5 px-2 rounded-xl border border-slate-800 bg-[#090D16] text-slate-400 hover:text-slate-200 text-xs font-black transition flex items-center justify-center gap-1">
+              Solo
+            </button>
+            <button id="arena-rival" onclick="setArena('rival')" class="py-2.5 px-2 rounded-xl border border-slate-800 bg-[#090D16] text-slate-400 hover:text-slate-200 text-xs font-black transition flex items-center justify-center gap-1">
+              1v1 Bot
+            </button>
+            <button id="arena-multi" onclick="setArena('multi')" class="py-2.5 px-2 rounded-xl border border-cyan-400 bg-cyan-500/20 text-cyan-200 text-xs font-black transition flex items-center justify-center gap-1 shadow-md shadow-cyan-500/15">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>1v1 Friend</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Board Seed Selector (Solo & 1v1 Bot) -->
+        <div id="seed-selector-section" class="mb-3.5 hidden">
+          <label class="block text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1.5">Board Seed</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="opt-daily" onclick="setMode('daily')" class="py-2.5 px-3 rounded-xl border border-cyan-400 bg-cyan-500/20 text-cyan-200 text-xs font-black transition">
+              Daily Seed
+            </button>
+            <button id="opt-random" onclick="setMode('random')" class="py-2.5 px-3 rounded-xl border border-slate-800 bg-[#090D16] text-slate-400 hover:text-slate-200 text-xs font-black transition">
+              Random Board
+            </button>
+          </div>
+        </div>
+
+        <!-- Solo Mode Brief -->
+        <div id="solo-info-section" class="mb-4 rounded-xl bg-[#090D16] border border-amber-500/30 p-3 text-left hidden">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] font-black uppercase tracking-wider text-amber-400">Solo Conquest Rules</span>
+            <span class="text-[10px] font-mono font-bold text-cyan-300">+10s / Wave</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            Claim all <strong class="text-white">25 tiles</strong> to clear each Wave and earn bonus time. Break <strong class="text-amber-300">amber lock tiles</strong> using strictly longer words!
+          </p>
+        </div>
+
+        <!-- Difficulty Selector (1v1 Bot Only) -->
+        <div id="rival-diff-section" class="mb-4 hidden">
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1.5 text-center">Select Bot Difficulty</div>
+          <div class="grid grid-cols-3 gap-1.5 p-1 bg-[#090D16] border border-slate-800 rounded-xl">
+            <button onclick="setDifficulty('chill')" id="diff-chill" class="py-2 px-1 rounded-lg text-slate-400 hover:text-slate-200 transition flex flex-col items-center">
+              <span class="text-xs font-extrabold">Chill</span>
+              <span class="text-[9px] font-mono opacity-75 mt-0.5">~11s / word</span>
+            </button>
+            <button onclick="setDifficulty('rival')" id="diff-rival" class="py-2 px-1 rounded-lg bg-cyan-500 text-slate-950 transition flex flex-col items-center shadow">
+              <span class="text-xs font-extrabold">Rival</span>
+              <span class="text-[9px] font-mono opacity-75 mt-0.5">~8s / word</span>
+            </button>
+            <button onclick="setDifficulty('brutal')" id="diff-brutal" class="py-2 px-1 rounded-lg text-slate-400 hover:text-slate-200 transition flex flex-col items-center">
+              <span class="text-xs font-extrabold">Brutal</span>
+              <span class="text-[9px] font-mono opacity-75 mt-0.5">~5.5s / word</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- True Multiplayer Lobby (1v1 Friend) -->
+        <div id="multi-lobby-section" class="mb-2">
+          <div class="bg-[#090D16] border border-slate-800 rounded-xl px-3 py-2 mb-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[9px] font-extrabold uppercase tracking-widest text-slate-500">Your Player ID</div>
+              <div id="multi-user-id" class="font-mono text-[10px] text-cyan-300 truncate mt-0.5">00021753494597645150</div>
+            </div>
+            <div id="multi-status-pill" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-black uppercase tracking-wider"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span><span>Room Ready</span></div>
+          </div>
+
+          <!-- Auto-Populated Share Link Card -->
+          <div id="multi-waiting-box" class="bg-[#090D16] border border-emerald-500/40 rounded-2xl p-3.5 text-center space-y-2.5 mb-3">
+            <div class="flex items-center justify-between">
+              <span id="multi-share-label" class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-300">Room Invite</span>
+              <button onclick="createMultiplayerRoom(false)" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 hover:text-cyan-300 transition">
+                ↻ New Room
+              </button>
+            </div>
+
+            <div class="flex items-center justify-center gap-2.5">
+              <div id="multi-room-code-display" class="font-mono text-2xl font-black tracking-[0.25em] text-white">KVVMD4</div>
+              <button onclick="copyRoomCode()" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-cyan-300 font-black text-[10px] uppercase tracking-wider hover:bg-slate-700 active:scale-95 transition">
+                Copy Code
+              </button>
+            </div>
+            <div id="multi-waiting-sub" class="text-[10px] text-slate-400">Waiting for friend to open your link...</div>
+
+            <!-- Real Reachable Invite Link Row (Shown when hosted or custom URL set) -->
+            <div id="multi-real-link-row" class="hidden bg-[#111827] border border-slate-700 focus-within:border-cyan-400 rounded-xl p-1.5 flex items-center gap-1.5">
+              <input id="multi-share-url-input" type="text" readonly="" onclick="this.select(); copyInviteLink();" class="flex-1 min-w-0 bg-transparent px-1.5 text-[11px] font-mono text-cyan-200 outline-none cursor-pointer">
+              <button id="btn-copy-invite" onclick="copyInviteLink()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-[11px] uppercase tracking-wider hover:brightness-110 active:scale-95 transition shrink-0">
+                Copy Link
+              </button>
+            </div>
+
+            <!-- Unhosted Preview Helper (Shown instead of a broken fake URL) -->
+            <div id="multi-sandbox-helper" class="bg-[#111827] border border-slate-800 rounded-xl p-2.5 text-left space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold text-amber-300">Preview Sandbox (No Web URL Yet)</span>
+                <button onclick="downloadStandaloneHtml()" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-black text-[10px] uppercase tracking-wider hover:bg-cyan-500/30 active:scale-95 transition shrink-0">
+                  ↓ Download .html
+                </button>
+              </div>
+              <p class="text-[10px] text-slate-400 leading-snug">
+                Share the <strong class="text-white">Room Code</strong> above, or download <code class="text-cyan-300">word_theft.html</code> and drop it on a free host (Netlify Drop / GitHub Pages), then paste your live URL below:
+              </p>
+              <input id="multi-custom-host-input" type="url" oninput="handleCustomBaseUrlInput(this.value)" placeholder="Paste your live https://... URL to generate link" class="w-full bg-[#090D16] border border-slate-700 focus:border-cyan-400 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-white placeholder-slate-500 outline-none">
+            </div>
+
+            <p id="multi-share-hint" class="text-[10px] text-slate-400 leading-snug"></p>
+          </div>
+
+          <!-- Or Join a Friend's Link / Code -->
+          <div id="multi-create-join-box" class="space-y-2">
+            <div class="relative flex items-center justify-center">
+              <div class="border-t border-slate-800 w-full"></div>
+              <span class="bg-[#111827] px-2 text-[10px] font-bold uppercase text-slate-500">or join friend's room</span>
+              <div class="border-t border-slate-800 w-full"></div>
+            </div>
+
+            <div class="flex gap-2">
+              <input id="join-room-input" type="text" onkeydown="if(event.key==='Enter') joinMultiplayerRoom()" placeholder="Paste room code or link" class="flex-1 min-w-0 bg-[#090D16] border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs font-mono font-bold text-white placeholder-slate-500 outline-none">
+              <button id="btn-join-room" onclick="joinMultiplayerRoom()" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-cyan-300 font-black text-xs uppercase tracking-wider hover:bg-slate-700 active:scale-95 transition shrink-0">
+                Join
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-start-match" onclick="startMatch()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-black text-sm uppercase tracking-wider shadow-lg shadow-cyan-500/25 hover:brightness-110 active:scale-[0.98] transition hidden">Start 75s Solo Run</button>
+      </div>
+    </div>
+
+    <!-- End-of-Match Summary Modal -->
+    <div id="end-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+      <div class="bg-[#111827] w-full max-w-[360px] rounded-3xl p-5 border border-slate-700/80 shadow-2xl anim-modal text-center">
+        <div id="end-icon" class="inline-flex items-center justify-center w-14 h-14 rounded-2xl text-3xl mb-2"></div>
+        <h2 id="end-title" class="text-2xl font-black text-white tracking-tight"></h2>
+        <p id="end-sub" class="text-xs text-slate-400 mt-1 mb-4"></p>
+
+        <div class="grid grid-cols-3 gap-2 mb-4">
+          <div class="bg-cyan-500/15 border border-cyan-500/40 rounded-xl py-2.5 px-1">
+            <div id="end-you" class="font-mono text-xl font-black text-cyan-300">0</div>
+            <div id="end-stat1-lbl" class="text-[10px] font-bold uppercase text-slate-400 mt-0.5">You</div>
+          </div>
+          <div id="end-card2" class="bg-rose-500/15 border border-rose-500/40 rounded-xl py-2.5 px-1">
+            <div id="end-ai" class="font-mono text-xl font-black text-rose-300">0</div>
+            <div id="end-stat2-lbl" class="text-[10px] font-bold uppercase text-slate-400 mt-0.5">Rival</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl py-2.5 px-1">
+            <div id="end-steals" class="font-mono text-xl font-black text-amber-400">0</div>
+            <div id="end-stat3-lbl" class="text-[10px] font-bold uppercase text-slate-400 mt-0.5">Steals</div>
+          </div>
+        </div>
+
+        <div class="bg-[#090D16] border border-slate-800 rounded-xl p-3 mb-4 text-left space-y-1.5 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Longest Word</span>
+            <span id="end-longest" class="font-mono font-bold text-white">—</span>
+          </div>
+          <div class="flex justify-between">
+            <span id="end-best-lbl" class="text-slate-400">Best Single Steal</span>
+            <span id="end-best-steal" class="font-mono font-bold text-emerald-400">—</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Total Words Played</span>
+            <span id="end-total-words" class="font-mono font-bold text-slate-200">0</span>
+          </div>
+        </div>
+
+        <div id="end-diff-section" class="mb-4">
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1.5">Bot Difficulty</div>
+          <div class="grid grid-cols-3 gap-1.5 p-1 bg-[#090D16] border border-slate-800 rounded-xl">
+            <button onclick="setDifficulty('chill')" id="end-diff-chill" class="py-1.5 px-1 rounded-lg text-slate-400 hover:text-slate-200 transition text-xs font-extrabold">Chill</button>
+            <button onclick="setDifficulty('rival')" id="end-diff-rival" class="py-1.5 px-1 rounded-lg bg-cyan-500 text-slate-950 transition text-xs font-extrabold">Rival</button>
+            <button onclick="setDifficulty('brutal')" id="end-diff-brutal" class="py-1.5 px-1 rounded-lg text-slate-400 hover:text-slate-200 transition text-xs font-extrabold">Brutal</button>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="btn-end-rematch" onclick="handlePlayAgainClick()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-black text-xs uppercase tracking-wider hover:brightness-110 active:scale-95 transition shadow-lg shadow-cyan-500/20">
+            Play Again
+          </button>
+          <button onclick="shareResult()" class="py-3 px-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-black text-xs uppercase tracking-wider hover:bg-emerald-500/30 active:scale-95 transition">
+            Share
+          </button>
+          <button onclick="closeEndModal(); openSetupModal();" class="py-3 px-3.5 rounded-2xl bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs hover:bg-slate-700 active:scale-95 transition">
+            Setup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script type="module">
+
+/* ============================================================================
+   1. EMBEDDED DICTIONARY + TRIE + FREE DICTIONARY API FALLBACK
+   ============================================================================ */
+const RAW_WORDS = `
+ACE ACT ADD ADO AGE AGO AID AIL AIM AIR ALE ALL ALP AMP AND ANT ANY APE APT ARC ARE ARK ARM ART ASH ASK ASP ATE AWE AWL AXE AYE
+BAD BAG BAH BAN BAR BAT BAY BED BEE BEG BET BIB BID BIG BIN BIO BIT BOA BOB BOG BOO BOP BOW BOX BOY BRA BUD BUG BUM BUN BUS BUT BUY BYE
+CAB CAD CAM CAN CAP CAR CAT CAW COB COD COG CON COO COP COT COW COX COY CRY CUB CUD CUE CUP CUR CUT
+DAB DAD DAG DAM DAN DAP DAY DEB DEN DEW DIB DID DIE DIG DIM DIN DIP DOC DOE DOG DON DOT DOW DRY DUB DUD DUE DUG DUN DUO DYE
+EAR EAT EBB ECU EEL EGG EGO EKE ELD ELF ELK ELM EMU END EON ERA ERE ERG ERR ETA EVE EWE EYE
+FAB FAD FAN FAR FAT FAX FAY FED FEE FEN FEW FIB FID FIG FIN FIR FIT FIX FLU FLY FOB FOE FOG FOP FOR FOX FRY FUB FUG FUN FUR
+GAB GAD GAG GAL GAM GAP GAR GAS GAT GAY GEL GEM GET GIG GIN GNU GOB GOD GOO GOT GUM GUN GUT GUY GYM
+HAD HAG HAH HAM HAP HAS HAT HAW HAY HEM HEN HER HEW HEX HEY HID HIE HIM HIP HIS HIT HOB HOD HOE HOG HON HOP HOT HOW HOY HUB HUE HUG HUH HUM HUN HUT
+ICE ICY IDS ILL IMP INK INN ION IRE IRK ITS IVY
+JAB JAG JAM JAR JAW JAY JET JIB JIG JOB JOE JOG JOT JOY JUG JUT
+KEG KEN KEY KID KIN KIP KIT
+LAB LAC LAD LAG LAM LAP LAW LAX LAY LEA LED LEE LEG LET LIB LID LIE LIP LIT LOB LOG LOO LOP LOT LOW LOX LUG LYE
+MAC MAD MAG MAN MAP MAR MAT MAW MAX MAY MED MEN MET MEW MID MIX MOB MOD MOM MOO MOP MOW MUD MUG MUM
+NAB NAG NAP NAY NEB NET NEW NIB NIL NIP NIT NOB NOD NOR NOT NOW NUB NUN NUT
+OAF OAK OAR OAT ODD ODE OFF OFT OHM OIL OLD ONE OPT ORB ORE OUR OUT OVA OWE OWL OWN
+PAC PAD PAL PAN PAP PAR PAT PAW PAY PEA PEG PEN PEP PER PET PEW PIE PIG PIN PIT PLY POD POP POT POW PRO PRY PUB PUG PUN PUP PUS PUT
+QAT QUA
+RAD RAG RAM RAN RAP RAT RAW RAY RED REF REM REP REV RIB RID RIG RIM RIP ROB ROD ROE ROT ROW RUB RUE RUG RUM RUN RUT RYE
+SAC SAD SAG SAP SAT SAW SAX SAY SEA SEC SEE SET SEW SEX SHE SHY SIN SIP SIR SIS SIT SIX SKI SKY SLY SOB SOD SON SOP SOT SOW SOX SOY SPA SPY STY SUB SUE SUM SUN SUP
+TAB TAD TAG TAM TAN TAP TAR TAT TAX TEA TED TEE TEN THE THY TIC TIE TIN TIP TIT TOE TOG TOM TON TOO TOP TOR TOT TOW TOY TRY TUB TUG TUN TUX TWO
+UGH UKE UMP URN USE
+VAC VAN VAT VET VEX VIA VIE VIM VOW VOX
+WAD WAG WAN WAR WAS WAX WAY WEB WED WEE WET WHO WHY WIG WIN WIT WIZ WOE WOK WON WOO WOW WRY
+YAK YAM YAP YAW YEA YEN YEP YES YET YEW YIN YIP YOU YOW YUK YUM YUP
+ZAG ZAP ZED ZEE ZIG ZIP ZIT ZOO
+
+ABLE ACHE ACID ACME ACRE AGED AIDE AJAR AKIN ALAS ALLY ALMS ALOE ALSO ALTO AMID AMMO ANEW ANTE ANTI APEX ARCH AREA ARIA ARMY ARTS ARTY ASHY ATOM AUNT AURA AUTO AVID AVOW AWAY AWED AWRY AXES AXIS AXLE
+BABE BABY BACK BADE BAIL BAIT BAKE BALD BALE BALL BALM BAND BANE BANG BANK BARE BARK BARN BARS BASE BASH BASK BASS BATH BAWL BEAD BEAK BEAM BEAN BEAR BEAT BEAU BECK BEEF BEEN BEEP BEER BEES BEET BELL BELT BEND BENT BERG BERM BEST BETA BIDE BIKE BILE BILL BIND BIRD BITE BLAB BLIP BLOB BLOC BLOT BLOW BLUE BLUR BOAR BOAT BODE BODY BOGY BOIL BOLD BOLE BOLT BOMB BOND BONE BONG BONK BONY BOOK BOOM BOON BOOR BOOT BORE BORN BOSS BOTH BOUT BOWL BOXY BRAD BRAG BRAN BRAT BRAY BRED BREW BRIE BRIG BRIM BROW BUCK BUDS BUFF BULB BULK BULL BUMP BUNG BUNK BUNT BUOY BURN BURP BURR BURY BUSH BUSK BUST BUSY BUTT BUZZ BYTE
+CAFE CAGE CAGY CAKE CALF CALL CALM CAME CAMP CANE CANT CAPE CARD CARE CARP CARS CART CASE CASH CASK CAST CATS CAVE CEIL CELL CENT CHAD CHAI CHAP CHAR CHAT CHEF CHEW CHIC CHIN CHIP CHIT CHOP CHOW CHUG CHUM CITE CITY CLAD CLAM CLAN CLAP CLAW CLAY CLEF CLIP CLOD CLOG CLOP CLOT CLUB CLUE COAL COAT COAX COCK CODA CODE COED COIL COIN COKE COLD COLE COLT COMA COMB COME CONE CONK COOK COOL COOP COOT COPE COPY CORD CORE CORK CORN CORP COST COSY COTE COUP COVE COWL COZY CRAB CRAG CRAM CRAN CRAP CRAW CREW CRIB CROP CROW CRUD CRUX CUBE CUFF CULL CULT CURB CURD CURE CURL CURT CUSP CUTE CYST
+DAFT DALE DAME DAMP DAMS DANK DARE DARK DARN DART DASH DATA DATE DAUB DAWN DAYS DAZE DEAD DEAF DEAL DEAN DEAR DEBT DECK DEED DEEM DEEP DEER DEFT DEFY DELI DELL DEMO DENT DENY DESK DEWY DIAL DICE DIED DIET DIME DINE DING DINK DINO DINT DIRE DIRK DIRT DISC DISH DISK DIVE DOCK DODO DOER DOES DOGE DOGS DOLE DOLL DOLT DOME DONE DONG DOOM DOOR DOPE DOPY DORK DORM DOSE DOTE DOUR DOVE DOWN DOZE DRAB DRAG DRAM DRAW DRAY DREG DREW DRIP DROP DRUG DRUM DUAL DUBS DUCK DUCT DUDE DUEL DUET DUKE DULL DULY DUMB DUMP DUNE DUNG DUNK DUPE DUSK DUST DUTY DYED DYER
+EACH EARL EARN EARS EASE EAST EASY EATS EAVE ECHO ECRU EDDY EDGE EDGY EDIT EELS EGGS EGOS ELAN ELKS ELMS ELSE EMIR EMIT EMUS ENDS ENVY EPIC ERAS ERGO ERRS ETCH EURO EVEN EVER EVES EVIL EXAM EXEC EXIT EXPO EYED EYES
+FACE FACT FADE FADS FAIL FAIN FAIR FAKE FALL FAME FANG FANS FARE FARM FAST FATE FATS FAUN FAUX FAVE FAWN FAZE FEAR FEAT FEED FEEL FEES FEET FELL FELT FEND FERN FEST FETE FEUD FIAT FIBS FIEF FIFE FIGS FILE FILL FILM FIND FINE FINK FINS FIRE FIRM FIRS FISH FIST FITS FIVE FIZZ FLAB FLAG FLAK FLAM FLAN FLAP FLAT FLAW FLAX FLAY FLEA FLED FLEE FLEW FLEX FLIP FLIT FLOE FLOG FLOP FLOW FLUB FLUE FLUX FOAL FOAM FOCI FOES FOGS FOGY FOIL FOLD FOLK FOND FONT FOOD FOOL FOOT FORD FORE FORK FORM FORT FOUL FOUR FOWL FRAY FREE FRET FRIG FRIT FROG FROM FUEL FULL FUME FUND FUNK FURL FURS FURY FUSE FUSS FUZE FUZZ
+GAGE GAIN GAIT GALA GALE GALL GAME GAMS GAMY GANG GAPE GAPS GARB GASH GASP GATE GATS GAVE GAWK GAZE GEAR GEEK GELS GEMS GENE GENT GERM GETS GHEE GIBE GIFT GILD GILL GILT GIMP GINS GIRD GIRL GIRT GIST GIVE GLAD GLEE GLEN GLIB GLOB GLOM GLOP GLOW GLUE GLUM GLUT GNAT GNAW GOAD GOAL GOAT GODS GOER GOES GOLD GOLF GONE GONG GOOD GOOF GOOK GOON GOOP GORE GORY GOSH GOTH GOUT GOWN GRAB GRAD GRAM GRAN GRAY GREW GREY GRID GRIM GRIN GRIP GRIT GROG GROK GROW GRUB GULF GULL GULP GUMS GUNK GUNS GURU GUSH GUST GUTS GUYS GYMS GYRO
+HACK HAIL HAIR HAKE HALE HALF HALL HALO HALT HAMS HAND HANG HANK HAPS HARD HARE HARK HARM HARP HART HASH HASP HAST HATE HATH HATS HAUL HAVE HAWK HAWS HAYS HAZE HAZY HEAD HEAL HEAP HEAR HEAT HECK HEED HEEL HEFT HEIR HELD HELL HELM HELP HEMP HEMS HENS HERB HERD HERE HERO HERS HEWN HEWS HICK HIDE HIED HIES HIGH HIKE HILL HILT HIND HINS HINT HIPS HIRE HISS HITS HIVE HOAR HOAX HOBS HOCK HODS HOED HOER HOES HOGS HOLD HOLE HOLY HOME HOMO HONE HONK HOOD HOOF HOOK HOOP HOOT HOPE HOPS HORN HOSE HOST HOTS HOUR HOVE HOWL HUBS HUCK HUED HUES HUFF HUGE HUGS HULA HULK HULL HUMP HUMS HUNG HUNK HUNS HUNT HURL HURT HUSH HUSK HUTS HYMN HYPE HYPO
+IBEX IBIS ICED ICES ICKY ICON IDEA IDEM IDES IDLE IDLY IDOL IDYL IFFY IGLU IKON ILEX ILLS IMAM IMPS INCH INFO INKS INKY INNS INTO IONS IOTA IRIS IRKS IRON ISLE ISMS ITCH ITEM
+JABS JACK JADE JAGS JAIL JAKE JAMB JAMS JANE JAPE JARS JAWS JAYS JAZZ JEAN JEEP JEER JELL JERK JEST JETS JEWS JIBE JIBS JIGS JILT JINK JINX JIVE JOBS JOCK JOEY JOGS JOHN JOIN JOKE JOKY JOLT JOSH JOTS JOWL JOYS JUDO JUGS JUJU JUKE JUMP JUNE JUNK JURY JUST JUTE JUTS
+KALE KART KEEL KEEN KEEP KELP KEMP KENO KEPT KERB KERN KEYS KHAN KICK KIDS KILL KILN KILO KILT KIND KING KINK KIPS KISS KITE KITH KITS KIWI KNEE KNEW KNIT KNOB KNOT KNOW KOAN KOLA KOOK KUDU
+LABS LACE LACK LACY LADE LADS LADY LAGS LAID LAIN LAIR LAKE LAMA LAMB LAME LAMP LAMS LAND LANE LANK LAPS LARD LARK LASE LASH LASS LAST LATE LATH LAUD LAVA LAVE LAWS LAYS LAZE LAZY LEAD LEAF LEAK LEAN LEAP LEAR LEAS LEEK LEER LEES LEFT LEGS LEND LENS LENT LESS LEST LETS LEVY LEWD LIAR LIBS LICE LICK LIDO LIDS LIED LIEN LIER LIES LIEU LIFE LIFT LIKE LILT LILY LIMA LIMB LIME LIMN LIMO LIMP LIMY LINE LING LINK LINT LION LIPS LIRA LIRE LISP LIST LITE LIVE LOAD LOAF LOAM LOAN LOBE LOBS LOCH LOCK LODE LOFT LOGE LOGO LOGS LOIN LOLL LONE LONG LOOK LOOM LOON LOOP LOOT LOPE LOPS LORD LORE LORN LOSE LOSS LOST LOTH LOTS LOUD LOUT LOVE LOWS LUAU LUBE LUCK LUGE LUGS LULL LULU LUMP LUMS LUNA LUNE LUNG LURE LURK LUSH LUST LUTE LUXE LYNX LYRE
+MACE MACH MACK MACS MADE MADS MAGE MAGI MAGS MAID MAIL MAIM MAIN MAKE MALE MALL MALT MAMA MANA MANE MANS MANY MAPS MARE MARK MARL MARS MART MASH MASK MASS MAST MATE MATH MATS MATT MAUL MAWS MAXI MAYA MAYO MAYS MAZE MAZY MEAD MEAL MEAN MEAT MEDS MEEK MEET MEGA MELD MELT MEME MEMO MEMS MEND MENU MEOW MERE MESA MESH MESS META METE METS MEWL MEWS MICA MICE MICK MIDI MIDS MIEN MIFF MIGS MIKE MILD MILE MILK MILL MILO MILS MILT MIME MIND MINE MING MINI MINK MINO MINT MINX MIRE MIRK MIRY MISE MISO MISS MIST MITE MITT MIXT MOAN MOAT MOBS MOCK MODE MODS MOIL MOJO MOLD MOLE MOLL MOLT MOMS MONK MONO MOOD MOON MOOR MOOS MOOT MOPE MOPS MOPY MORE MORN MORT MOSH MOSS MOST MOTE MOTH MOTS MOTT MOVE MOWN MOWS MUCH MUCK MUDS MUFF MUGS MULE MULL MUMP MUMS MUNG MURE MURK MUSE MUSH MUSK MUSS MUST MUTE MUTS MUTT MYNA MYTH
+NAAN NABS NADA NAFF NAGS NAIF NAIL NAME NANA NANS NAPA NAPE NAPS NARC NARD NARK NAVE NAVY NAYS NEAP NEAR NEAT NECK NEED NEEM NEON NERD NESS NEST NETS NEWS NEWT NEXT NIBS NICE NICK NIGH NILL NILS NINE NIPS NITE NITS NOBS NOCK NODE NODS NOEL NOES NOGS NOIR NOMA NOME NOMS NONE NOOK NOON NOPE NORM NOSE NOSY NOTE NOUN NOVA NOWS NUBS NUDE NUKE NULL NUMB NUNS NUTS
+OAFS OAKS OAKY OARS OAST OATH OATS OBEY OBIT OBOE ODDS ODES ODOR OFFS OGLE OGRE OHMS OILS OILY OINK OKAY OKRA OLDS OLDY OLEO OLIO OMEN OMIT ONCE ONES ONLY ONTO ONUS ONYX OOHS OOPS OOZE OOZY OPAL OPED OPEN OPES OPTS OPUS ORAL ORBS ORCA ORES ORGY ORTS ORYX ORZO OTTO OURS OUST OUTS OUZO OVAL OVEN OVER OVUM OWED OWES OWLS OWNS OXEN OXES
+PACE PACK PACS PACT PADS PAGE PAID PAIL PAIN PAIR PALE PALL PALM PALS PANE PANG PANS PANT PAPA PAPS PARA PARD PARE PARK PARS PART PASH PASS PAST PATE PATH PATS PAVE PAWL PAWN PAWS PAYS PEAK PEAL PEAR PEAS PEAT PECK PECS PEDS PEED PEEK PEEL PEEP PEER PEES PEGS PELT PEND PENS PENT PEON PEPO PEPS PERK PERM PERT PESO PEST PETS PEWS PHAT PHEW PHIZ PICA PICK PICS PIED PIER PIES PIGS PIKA PIKE PILE PILL PIMA PIMP PINE PING PINK PINS PINT PINY PION PIPE PIPS PISH PISS PITA PITH PITS PITY PIXY PLAN PLAT PLAY PLEA PLED PLEX PLOD PLOP PLOT PLOW PLOY PLUG PLUM PLUS POCK PODS POEM POET POKE POKY POLE POLL POLO POLS POLY POME POMP POMS POND PONE PONG PONS PONY POOF POOH POOL POON POOP POOR POOS POPE POPS PORE PORK PORN PORT POSE POSH POST POSY POTS POUF POUR POUT POWS PRAM PRAT PRAY PREP PREY PRIG PRIM PROD PROF PROG PROM PROP PROS PROW PRYS PUBS PUCE PUCK PUDS PUFF PUGS PUJA PUKE PULE PULL PULP PULS PUMA PUMP PUNG PUNK PUNS PUNT PUNY PUPA PUPS PURE PURI PURL PURR PURS PUSH PUSS PUTS PUTT PUTZ PYRE PYRO
+QUAD QUAG QUAI QUAY QUID QUIP QUIT QUIZ
+RACE RACK RACY RADS RAFF RAGA RAGE RAGS RAID RAIL RAIN RAJA RAKE RALE RAMP RAMS RAND RANG RANI RANK RANT RAPE RAPS RAPT RARE RASE RASH RASP RATE RATH RATS RAVE RAWS RAYS RAZE RAZZ READ REAL REAM REAP REAR REBS RECK REDO REDS REED REEF REEK REEL REES REFS REGS REIN RELY REMS REND RENT REPO REPS REST RETE RETS REVS RHEA RIAL RIBS RICE RICH RICK RIDE RIDS RIFE RIFF RIFS RIFT RIGS RILE RILL RIME RIMS RIND RING RINK RINS RIOT RIPE RIPS RISE RISK RITE RITZ ROAD ROAM ROAN ROAR ROBE ROBS ROCK RODE RODS ROES ROIL ROLE ROLL ROMP ROMS ROOD ROOF ROOK ROOM ROOS ROOT ROPE ROPY ROSE ROSY ROTA ROTE ROTS ROUE ROUT ROUX ROVE ROWS RUBE RUBS RUBY RUCK RUDE RUED RUER RUES RUFF RUGS RUIN RULE RULY RUMP RUMS RUNE RUNG RUNS RUNT RUSE RUSH RUSK RUST RUTH RUTS RYES
+SABE SABS SACK SACS SAFE SAGA SAGE SAGO SAGS SAID SAIL SAIN SAKE SAKI SALE SALS SALT SAME SAND SANE SANG SANK SANS SAPS SARI SASH SASS SATE SAVE SAWN SAWS SAYS SCAB SCAD SCAM SCAN SCAR SCAT SCOP SCOT SCOW SCRY SCUD SCUM SCUP SEAL SEAM SEAR SEAS SEAT SECS SECT SEED SEEK SEEM SEEN SEEP SEER SEES SELF SELL SEMI SEND SENE SENT SEPT SERA SERE SERF SETS SEWN SEWS SEXY SHAD SHAG SHAH SHAM SHAT SHAW SHAY SHEA SHED SHES SHEW SHIM SHIN SHIP SHIV SHMO SHOD SHOE SHOO SHOP SHOT SHOW SHUN SHUT SIBS SICE SICK SICS SIDE SIFT SIGH SIGN SIKA SILK SILL SILO SILT SIMP SIMS SINE SING SINK SINS SIPS SIRE SIRS SITE SITH SITS SIZE SIZY SKAG SKAT SKEW SKID SKIM SKIN SKIP SKIS SKIT SKUA SLAB SLAG SLAM SLAP SLAT SLAW SLAY SLED SLEW SLID SLIM SLIP SLIT SLOB SLOE SLOG SLOP SLOT SLOW SLUB SLUE SLUG SLUM SLUR SMEW SMIT SMOG SMUG SMUT SNAG SNAP SNIP SNIT SNOB SNOG SNOT SNOW SNUB SNUG SOAK SOAP SOAR SOBS SOCA SOCK SODA SODS SOFA SOFT SOIL SOJA SOLD SOLE SOLO SOLS SOMA SOME SOMS SONE SONG SONS SOON SOOT SOPH SOPS SORA SORE SORN SORT SOTS SOUK SOUL SOUP SOUR SOUS SOWN SOWS SOYA SOYS SPAM SPAN SPAR SPAS SPAT SPAY SPAZ SPEC SPED SPEW SPIC SPIN SPIT SPIV SPOT SPRY SPUD SPUN SPUR STAB STAG STAR STAT STAY STEM STEP STEW STIR STOA STOB STOP STOT STOW STUB STUD STUM STUN STYE SUBS SUCH SUCK SUDS SUED SUER SUES SUET SUIT SULK SUMO SUMP SUMS SUNG SUNK SUNS SUPS SURE SURF SWAB SWAG SWAM SWAN SWAP SWAT SWAY SWIG SWIM SWOB SWOP SWOT SWUM SYNC SYNE
+TABS TABU TACK TACO TACT TADS TAEL TAGS TAIL TAKE TALA TALC TALE TALI TALK TALL TAME TAMP TAMS TANG TANK TANS TAPA TAPE TAPS TARE TARN TARO TARP TARS TART TASK TASS TATE TATS TAUT TAWS TAXA TAXI TEAK TEAL TEAM TEAR TEAS TEAT TECH TEDS TEED TEEM TEEN TEES TELE TELL TEMP TEND TENS TENT TERM TERN TEST TEXT THAN THAT THAW THEE THEM THEN THEW THEY THIN THIS THOU THRO THRU THUD THUG THUS TICK TICS TIDE TIDY TIED TIER TIES TIFF TIGE TIKE TIKI TILE TILL TILT TIME TINE TING TINS TINT TINY TIPI TIPS TIRE TITI TITS TOAD TOBY TODS TOED TOES TOFF TOFT TOFU TOGA TOGS TOIL TOKE TOLD TOLE TOLL TOMB TOME TOMS TONE TONG TONS TONY TOOK TOOL TOOM TOON TOOT TOPE TOPI TOPO TOPS TORA TORC TORE TORI TORN TORO TORS TORT TORY TOSH TOSS TOTE TOTS TOUR TOUT TOWN TOWS TOYS TRAD TRAM TRAP TRAY TREE TREK TRET TRIG TRIM TRIO TRIP TROD TROP TROT TROW TROY TRUE TRUG TSAR TUBA TUBE TUBS TUCK TUFA TUFF TUFT TUGS TULE TUNA TUNE TUNG TUNS TURD TURF TURK TURN TUSH TUSK TUTS TUTU TWAS TWEE TWIG TWIN TWIT TWOS TYKE TYPE TYPO TYRE TYRO TZAR
+UDON UGHS UKES ULNA ULVA UMPS UNDO UNIT UNTO UPDO UPON URBS UREA URGE URIC URNS URSA USED USER USES UTES UVEA
+VACS VAIL VAIN VALE VAMP VANE VANG VANS VARA VARS VARY VASE VAST VATS VEAL VEEP VEER VEES VEGA VEIL VEIN VELA VELD VEND VENT VERA VERB VERT VERY VEST VETO VETS VEXT VIAL VIAS VIBE VIBS VICE VIDE VIDS VIED VIER VIES VIEW VIGA VILE VILL VIMS VINA VINE VINO VIOL VISA VISE VITA VIVA VIVE VOES VOID VOLE VOLT VOTE VOWS VUGS
+WABS WACK WADE WADI WADS WAFT WAGE WAGS WAIF WAIL WAIN WAIT WAKE WALE WALK WALL WAME WAND WANE WANS WANT WAPS WARD WARE WARM WARN WARP WARS WART WARY WASH WASP WAST WATS WATT WAUL WAVE WAVY WAWA WAXY WAYS WEAK WEAL WEAN WEAR WEBS WEDS WEED WEEK WEEN WEEP WEER WEES WEFT WEIR WEKA WELD WELL WELT WEND WENS WENT WEPT WERE WERT WEST WETS WHAM WHAP WHAT WHEE WHEN WHET WHEW WHEY WHIG WHIM WHIN WHIP WHIR WHIT WHIZ WHOA WHOM WHOP WHYS WICH WICK WIDE WIFE WIGS WILD WILE WILL WILT WILY WIMP WIND WINE WING WINK WINO WINS WINY WIPE WIRE WIRY WISE WISH WISP WIST WITE WITH WITS WIVE WOAD WOES WOKE WOKS WOLD WOLF WOMB WONK WONS WONT WOOD WOOF WOOL WOOS WOPS WORD WORE WORK WORM WORN WORT WOVE WOWS WRAP WREN WRIT WUSS WYND
+YACK YAGS YAKS YAMS YANG YANK YAPS YARD YARE YARN YAWL YAWN YAWP YAWS YAYS YEAH YEAN YEAR YEAS YELL YELP YENS YEPS YERK YETI YEWS YIDS YINS YIPE YIPS YOBS YOCK YODE YOGA YOGI YOKE YOKS YOND YONI YORE YOUR YOUS YOWL YOWS YUAN YUCK YUGA YUGS YUKE YUKS YULE YUPS YURT YUTZ
+ZAGS ZANY ZAPS ZEAL ZEBU ZEDS ZEES ZEIN ZELS ZEPS ZERO ZEST ZETA ZIGS ZILL ZINC ZINE ZING ZINS ZIPS ZITI ZITS ZOEA ZONE ZONK ZOOM ZOON ZOOS ZORI ZOUK
+
+ABOUT ABOVE ABUSE ACTOR ACUTE ADMIT ADOPT ADULT AFTER AGAIN AGENT AGREE AHEAD ALARM ALBUM ALERT ALIKE ALIVE ALLOW ALONE ALONG ALTER AMONG ANGER ANGLE ANGRY APART APPLE APPLY ARENA ARGUE ARISE ARRAY ASIDE ASSET AUDIO AUDIT AVOID AWARD AWARE
+BADLY BAKER BASES BASIC BASIS BEACH BEGAN BEGIN BEGUN BEING BELOW BENCH BIRTH BLACK BLAME BLIND BLOCK BLOOD BOARD BOOST BOOTH BOUND BRAIN BRAND BREAD BREAK BREED BRIEF BRING BROAD BROKE BROWN BUILD BUILT BUYER
+CABLE CARRY CATCH CAUSE CHAIN CHAIR CHART CHASE CHEAP CHECK CHEST CHIEF CHILD CHINA CHOSE CIVIL CLAIM CLASS CLEAN CLEAR CLICK CLOCK CLOSE COACH COAST COULD COUNT COURT COVER CRAFT CRASH CREAM CRIME CROSS CROWD CROWN CURVE CYCLE
+DAILY DANCE DATED DEALT DEATH DEBUT DELAY DEPTH DOING DOUBT DOZEN DRAFT DRAMA DRAWN DREAM DRESS DRILL DRINK DRIVE DROVE DYING
+EAGER EARLY EARTH EIGHT ELITE EMPTY ENEMY ENJOY ENTER ENTRY EQUAL ERROR EVENT EVERY EXACT EXIST EXTRA
+FAITH FALSE FAULT FIBER FIELD FIFTH FIFTY FIGHT FINAL FIRST FIXED FLASH FLEET FLOOR FLUID FOCUS FORCE FORTH FORTY FORUM FOUND FRAME FRANK FRAUD FRESH FRONT FRUIT FULLY FUNNY
+GIANT GIVEN GLASS GLOBE GOING GRACE GRADE GRAND GRANT GRASS GREAT GREEN GROSS GROUP GROWN GUARD GUESS GUEST GUIDE
+HAPPY HEART HEAVY HENCE HORSE HOTEL HOUSE HUMAN
+IDEAL IMAGE INDEX INNER INPUT ISSUE
+JOINT JUDGE KNOWN
+LABEL LARGE LASER LATER LAUGH LAYER LEARN LEASE LEAST LEAVE LEGAL LEVEL LIGHT LIMIT LINKS LIVES LOCAL LOGIC LOOSE LOWER LUCKY LUNCH LYING
+MAGIC MAJOR MAKER MARCH MATCH MAYBE MAYOR MEANT MEDIA METAL MIGHT MINOR MINUS MIXED MODEL MONEY MONTH MORAL MOTOR MOUNT MOUSE MOUTH MOVIE MUSIC
+NEEDS NEVER NEWLY NIGHT NOISE NORTH NOTED NOVEL NURSE
+OCCUR OCEAN OFFER OFTEN ORDER OTHER OUGHT
+PAINT PANEL PAPER PARTY PEACE PHASE PHONE PHOTO PIECE PILOT PITCH PLACE PLAIN PLANE PLANT PLATE POINT POUND POWER PRESS PRICE PRIDE PRIME PRINT PRIOR PRIZE PROOF PROUD PROVE
+QUEEN QUICK QUIET QUITE
+RADIO RAISE RANGE RAPID RATIO REACH REACT READY REFER RIGHT RIVAL RIVER ROUGH ROUND ROUTE ROYAL RURAL
+SCALE SCENE SCOPE SCORE SENSE SERVE SEVEN SHALL SHAPE SHARE SHARP SHEET SHELF SHELL SHIFT SHINE SHIRT SHOCK SHOOT SHORT SHOWN SIGHT SINCE SIXTH SIXTY SIZED SKILL SLEEP SLIDE SMALL SMART SMILE SMOKE SOLID SOLVE SORRY SOUND SOUTH SPACE SPARE SPEAK SPEED SPEND SPENT SPLIT SPOKE SPORT STAFF STAGE STAKE STAND START STATE STEAM STEEL STICK STILL STING STOCK STONE STOOD STORE STORM STORY STRIP STUCK STUDY STUFF STYLE SUGAR SUITE SUPER SWEET
+TABLE TAKEN TASTE TAXES TEACH TEETH THANK THEFT THEIR THEME THERE THESE THICK THING THINK THIRD THOSE THREE THREW THROW TIGHT TIMES TIRED TITLE TODAY TOPIC TOTAL TOUCH TOUGH TOWER TRACK TRADE TRAIN TREAT TREND TRIAL TRIED TRIES TRUCK TRULY TRUST TRUTH TWICE
+UNDER UNDUE UNION UNITY UNTIL UPPER UPSET URBAN USAGE USUAL
+VALID VALUE VIDEO VIRUS VISIT VITAL VOICE
+WASTE WATCH WATER WHEEL WHERE WHICH WHILE WHITE WHOLE WHOSE WOMAN WOMEN WORLD WORRY WORSE WORST WORTH WOULD WOUND WRITE WRONG WROTE
+YIELD YOUNG YOUTH ZEBRA
+
+ACTION ACTIVE ACTUAL ADVICE ADVISE AFFAIR AFFECT AFFORD AFRAID AGENCY AGENDA ALMOST ALWAYS AMOUNT ANIMAL ANNUAL ANSWER ANYONE ANYWAY APPEAL APPEAR AROUND ARRIVE ARTIST ASPECT ASSESS ASSIST ASSUME ATTACK ATTEND AUGUST AUTHOR AVENUE
+BACKED BACKUP BARELY BARREL BASKET BATTLE BEATEN BECAME BECOME BEFORE BEHALF BEHIND BELIEF BELONG BETTER BEYOND BISHOP BORDER BOTTLE BOTTOM BOUGHT BRANCH BREATH BRIDGE BRIGHT BROKEN BUDGET BURDEN BUREAU BUTTON
+CAMERA CANCER CANNOT CARBON CAREER CASTLE CASUAL CAUGHT CENTER CENTRE CHANCE CHANGE CHARGE CHOICE CHOOSE CHOSEN CHURCH CIRCLE CLIENT CLOSED CLOSER COFFEE COLUMN COMBAT COMING COMMON COMPLY COPPER CORNER COSTLY COUNTY COUPLE COURSE COVERS CREATE CREDIT CRISIS CUSTOM
+DAMAGE DANGER DEALER DEBATE DECADE DECIDE DEFEAT DEFEND DEFINE DEGREE DEMAND DEPEND DEPUTY DESERT DESIGN DESIRE DETAIL DETECT DEVICE DIFFER DINNER DIRECT DOCTOR DOLLAR DOMAIN DOUBLE DRIVEN DRIVER DURING
+EASILY EATING EDITOR EFFECT EFFORT EIGHTH EITHER ELEVEN EMERGE EMPIRE EMPLOY ENABLE ENDING ENERGY ENGAGE ENGINE ENOUGH ENSURE ENTIRE ENTITY EQUITY ESCAPE ESTATE ETHNIC EXCEED EXCEPT EXCESS EXPAND EXPECT EXPERT EXPORT EXTEND EXTENT
+FABRIC FACING FACTOR FAILED FAIRLY FALLEN FAMILY FAMOUS FATHER FELLOW FEMALE FIGURE FILING FINGER FINISH FISCAL FLIGHT FLYING FOLLOW FORCED FOREST FORGET FORMAL FORMAT FORMER FOSTER FOUGHT FOURTH FRENCH FRIEND FUTURE
+GALAXY GARDEN GATHER GENDER GERMAN GLOBAL GOLDEN GROUND GROWTH GUILTY
+HANDED HANDLE HAPPEN HARDLY HEADED HEALTH HEIGHT HIDDEN HOLDER HONEST
+IMPACT IMPORT INCOME INDEED INJURY INSIDE INTENT INVEST ISLAND ITSELF
+JUNIOR KILLED
+LABOUR LATEST LATTER LAUNCH LAWYER LEADER LEAGUE LEAVES LEGACY LENGTH LESSON LETTER LIGHTS LIKELY LINKED LIQUID LISTEN LITTLE LIVING LOSING LUXURY
+MAINLY MAKING MANAGE MANNER MANUAL MARGIN MARINE MARKED MARKET MASTER MATTER MATURE MEDIUM MEMBER MEMORY MENTAL MERELY MERGER METHOD MIDDLE MINING MINUTE MIRROR MOBILE MODERN MODEST MODULE MOMENT MOSTLY MOTHER MOTION MOVING MURDER MUSEUM MUTUAL MYSELF
+NARROW NATION NATIVE NATURE NEARBY NEARLY NIGHTS NOBODY NORMAL NOTICE NOTION NUMBER
+OBJECT OBTAIN OFFICE OFFSET ONLINE OPTION ORANGE ORIGIN OUTPUT
+PACKED PALACE PARENT PARTLY PATENT PEOPLE PERIOD PERMIT PERSON PHRASE PICKED PLANET PLAYER PLEASE PLENTY POCKET POLICE POLICY PREFER PRETTY PRINCE PRISON PROFIT PROPER PROVEN PUBLIC PURSUE
+RAISED RANDOM RARELY RATHER RATING READER REALLY REASON RECALL RECENT RECORD REDUCE REFORM REGARD REGIME REGION RELATE RELIEF REMAIN REMOTE REMOVE REPAIR REPEAT REPLAY REPORT RESCUE RESORT RESULT RETAIL RETAIN RETURN REVEAL REVIEW REWARD RIDING RISING ROBUST RULING
+SAFETY SALARY SAMPLE SAVING SAYING SCHEME SCHOOL SCREEN SEARCH SEASON SECOND SECRET SECTOR SECURE SEEING SELECT SELLER SENIOR SERIES SERVER SETTLE SEVERE SEXUAL SHOULD SIGNAL SILENT SILVER SIMPLE SIMPLY SINGER SINGLE SISTER SLIGHT SMOOTH SOCIAL SOLELY SOUGHT SOURCE SPEECH SPIRIT SPOKEN SPREAD SPRING SQUARE STABLE STATUS STEADY STOLEN STRAIN STRAND STREAM STREET STRESS STRICT STRIKE STRING STRONG STRUCK STUDIO SUBMIT SUDDEN SUFFER SUMMER SUMMIT SUPPLY SURELY SURVEY SWITCH SYMBOL SYSTEM
+TAKING TALENT TARGET TAUGHT TENANT TENDER TENNIS THANKS THEORY THIRTY THOUGH THREAT THROWN TICKET TIMELY TIMING TISSUE TOILET TOMATO TONGUE TOWARD TRAVEL TREATY TRYING TWELVE TWENTY
+UNABLE UNIQUE UNITED UNLESS UNLIKE UPDATE USEFUL
+VALLEY VARIED VENDOR VERSUS VICTIM VISION VISUAL VOLUME
+WALKER WEALTH WEEKLY WEIGHT WHOLLY WINDOW WINNER WINTER WITHIN WONDER WORKER WRIGHT WRITER
+YELLOW
+`;
+
+const DICT_SET = new Set();
+const TRIE_ROOT = { end: false, children: {} };
+
+function addWordToTrie(word) {
+  const clean = word.toUpperCase().trim();
+  if (clean.length < 3 || !/^[A-Z]+$/.test(clean) || DICT_SET.has(clean)) return;
+  DICT_SET.add(clean);
+  let node = TRIE_ROOT;
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (!node.children[ch]) node.children[ch] = { end: false, children: {} };
+    node = node.children[ch];
+  }
+  node.end = true;
+}
+
+RAW_WORDS.trim().split(/\s+/).forEach(addWordToTrie);
+
+const API_WORD_CACHE = new Map();
+async function checkWordValidAsync(word) {
+  const w = word.toUpperCase().trim();
+  if (w.length < 3) return false;
+  if (DICT_SET.has(w)) return true;
+  if (API_WORD_CACHE.has(w)) return API_WORD_CACHE.get(w);
+
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 1400);
+    const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${w.toLowerCase()}`, {
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      API_WORD_CACHE.set(w, true);
+      addWordToTrie(w);
+      return true;
+    } else if (res.status === 404) {
+      API_WORD_CACHE.set(w, false);
+      return false;
+    }
+  } catch (e) {
+    // Offline/timeout fallback: accept 3+ letter words with a vowel
+    if (w.length >= 3 && /[AEIOUY]/.test(w)) {
+      addWordToTrie(w);
+      return true;
+    }
+  }
+  return false;
+}
+
+/* ============================================================================
+   2. WEB AUDIO API PROCEDURAL SOUND EFFECTS
+   ============================================================================ */
+let audioCtx = null;
+let isMuted = false;
+
+function getAudioContext() {
+  if (isMuted) return null;
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playDragNote(stepIndex) {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99];
+  const freq = scale[Math.min(stepIndex, scale.length - 1)];
+
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(freq, now);
+
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(0.11, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.15);
+}
+
+function playClaimSound() {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  [330, 495].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now + i * 0.055);
+    gain.gain.setValueAtTime(0.14, now + i * 0.055);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 0.2);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now + i * 0.055);
+    osc.stop(now + i * 0.055 + 0.22);
+  });
+}
+
+function playStealSound() {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  [440, 554.37, 659.25, 880].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now + i * 0.045);
+    gain.gain.setValueAtTime(0.14, now + i * 0.045);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + 0.24);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now + i * 0.045);
+    osc.stop(now + i * 0.045 + 0.26);
+  });
+}
+
+function playErrorSound() {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(145, now);
+  osc.frequency.linearRampToValueAtTime(105, now + 0.14);
+  gain.gain.setValueAtTime(0.08, now);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.16);
+}
+
+function toggleMute() {
+  isMuted = !isMuted;
+  document.getElementById('icon-sound-on').classList.toggle('hidden', isMuted);
+  document.getElementById('icon-sound-off').classList.toggle('hidden', !isMuted);
+  showToast(isMuted ? 'Sound muted' : 'Sound enabled');
+}
+
+/* ============================================================================
+   3. SEEDED BOARD GENERATOR & TRIE SOLVER
+   ============================================================================ */
+const BOGGLE_DICE = [
+  'AAEEGN','ABBJOO','ACHOPS','AFFKPS',
+  'AOOTTW','CIMOTU','DEILRX','DELRVY',
+  'DISTTY','EEGHNW','EEINSU','EHRTVW',
+  'EIOSST','ELRTTY','HIMNQU','HLNNRZ',
+  'AACIOT','ABILTY','ABJMOQ','ACDEMP',
+  'ACELRS','ADENVZ','AHMORS','BIFORX',
+  'DENOSW'
+];
+
+function hashSeedString(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function createPRNG(seedNum) {
+  let a = seedNum >>> 0;
+  return function() {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function getTodaySeedString() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `WT-${y}-${m}-${d}`;
+}
+
+function solveBoardWords(letters) {
+  const found = new Map(); // word -> path array of indices
+  const visited = Array(25).fill(false);
+
+  function dfs(idx, node, word, path) {
+    if (word.length >= 3 && node.end && !found.has(word)) {
+      found.set(word, path.slice());
+    }
+    if (word.length >= 8) return;
+
+    const r = Math.floor(idx / 5);
+    const c = idx % 5;
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (dr === 0 && dc === 0) continue;
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr < 0 || nr >= 5 || nc < 0 || nc >= 5) continue;
+        const nIdx = nr * 5 + nc;
+        if (visited[nIdx]) continue;
+        const ch = letters[nIdx];
+        const nextNode = node.children[ch];
+        if (!nextNode) continue;
+
+        visited[nIdx] = true;
+        path.push(nIdx);
+        dfs(nIdx, nextNode, word + ch, path);
+        path.pop();
+        visited[nIdx] = false;
+      }
+    }
+  }
+
+  for (let i = 0; i < 25; i++) {
+    const ch = letters[i];
+    const startNode = TRIE_ROOT.children[ch];
+    if (!startNode) continue;
+    visited[i] = true;
+    dfs(i, startNode, ch, [i]);
+    visited[i] = false;
+  }
+
+  return Array.from(found.entries()).map(([word, path]) => ({ word, path }));
+}
+
+function generatePlayableBoard(seedStr) {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const rng = createPRNG(hashSeedString(`${seedStr}#${attempt}`));
+    const diceOrder = BOGGLE_DICE.slice();
+    for (let i = diceOrder.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [diceOrder[i], diceOrder[j]] = [diceOrder[j], diceOrder[i]];
+    }
+    const letters = diceOrder.map(die => die[Math.floor(rng() * die.length)]);
+    const solutions = solveBoardWords(letters);
+    if (solutions.length >= 30 || attempt === 7) {
+      return { letters, solutions };
+    }
+  }
+  return { letters: Array(25).fill('A'), solutions: [] };
+}
+
+/* ============================================================================
+   4. LIVE MULTIPLAYER CLOUD BACKEND & LOCAL BROADCAST FALLBACK
+   ============================================================================ */
+// Each tab has its own anonymous player credential; never embedded in shared links.
+const currentUser = { uid: sessionStorage.wordTheftPlayer || crypto.randomUUID() };
+sessionStorage.wordTheftPlayer = currentUser.uid;
+document.getElementById('multi-user-id').textContent = 'Anonymous player';
+const authReadyPromise = Promise.resolve(currentUser);
+async function roomRequest(action, roomCode, extra = {}) {
+  const response = await fetch('/api/room', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, roomCode, player: currentUser.uid, ...extra })
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'Room connection failed');
+  return result;
+}
+function generateRoomCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
+
+let customHostedBaseUrl = null;
+
+function detectReachableBaseUrl() {
+  if (customHostedBaseUrl) {
+    return { kind: 'custom', baseUrl: customHostedBaseUrl };
+  }
+
+  // 1. Check same-origin parent URL if embedded in a hosted page
+  try {
+    if (window.parent && window.parent !== window && window.parent.location && window.parent.location.href) {
+      const pLoc = window.parent.location;
+      if ((pLoc.protocol === 'http:' || pLoc.protocol === 'https:') && pLoc.origin !== 'null') {
+        return { kind: 'web', baseUrl: `${pLoc.origin}${pLoc.pathname}` };
+      }
+    }
+  } catch (e) {
+    // Cross-origin iframe; fall through to current window / referrer checks
+  }
+
+  // 2. Check current window URL (works when hosted on Vercel, Netlify, GitHub Pages, localhost, etc.)
+  const loc = window.location;
+  if ((loc.protocol === 'http:' || loc.protocol === 'https:') && loc.origin && loc.origin !== 'null') {
+    return { kind: 'web', baseUrl: `${loc.origin}${loc.pathname}` };
+  }
+
+  // 3. Check document.referrer if previewed inside an iframe on a web host
+  if (document.referrer && (document.referrer.startsWith('http://') || document.referrer.startsWith('https://'))) {
+    try {
+      const refUrl = new URL(document.referrer);
+      return { kind: 'web', baseUrl: `${refUrl.origin}${refUrl.pathname}` };
+    } catch (e) {
+      // Ignore malformed referrer
+    }
+  }
+
+  // 4. Local file:// path
+  if (loc.protocol === 'file:' && loc.href) {
+    return { kind: 'file', baseUrl: loc.href.split('?')[0].split('#')[0] };
+  }
+
+  // 5. Unhosted preview sandbox (about:srcdoc / blob:) — never return a fake domain
+  return { kind: 'sandbox', baseUrl: null };
+}
+
+function buildInviteLink(roomCode) {
+  const info = detectReachableBaseUrl();
+  if (!info.baseUrl) {
+    return { kind: 'sandbox', url: '' };
+  }
+  try {
+    const url = new URL(info.baseUrl);
+    url.searchParams.set('room', roomCode);
+    return { kind: info.kind, url: url.toString() };
+  } catch (e) {
+    const cleanBase = info.baseUrl.split('?')[0].split('#')[0];
+    return { kind: info.kind, url: `${cleanBase}?room=${roomCode}` };
+  }
+}
+
+function syncBrowserRoomUrl(roomCode) {
+  const loc = window.location;
+  if ((loc.protocol !== 'http:' && loc.protocol !== 'https:' && loc.protocol !== 'file:') || loc.origin === 'null') {
+    return;
+  }
+  try {
+    const url = new URL(window.location.href);
+    if (roomCode) {
+      url.searchParams.set('room', roomCode);
+    } else {
+      url.searchParams.delete('room');
+    }
+    window.history.replaceState(null, '', url.toString());
+  } catch (e) {
+    // Ignore history restriction in sandboxed iframes
+  }
+}
+
+function populateShareFields(roomCode) {
+  const invite = buildInviteLink(roomCode);
+  const codeEl = document.getElementById('multi-room-code-display');
+  const linkRow = document.getElementById('multi-real-link-row');
+  const sandboxHelper = document.getElementById('multi-sandbox-helper');
+  const urlInput = document.getElementById('multi-share-url-input');
+  const hintEl = document.getElementById('multi-share-hint');
+
+  if (codeEl) codeEl.textContent = roomCode;
+
+  if (invite.url) {
+    if (linkRow) linkRow.classList.remove('hidden');
+    if (sandboxHelper) sandboxHelper.classList.add('hidden');
+    if (urlInput) urlInput.value = invite.url;
+    if (hintEl) {
+      hintEl.innerHTML = invite.kind === 'file'
+        ? 'Local file link — host <code class="text-cyan-300">word_theft.html</code> online to play across devices.'
+        : 'Send this link to your friend — opening it joins your live match automatically.';
+    }
+  } else {
+    if (linkRow) linkRow.classList.add('hidden');
+    if (sandboxHelper) sandboxHelper.classList.remove('hidden');
+    if (urlInput) urlInput.value = '';
+    if (hintEl) hintEl.textContent = '';
+  }
+
+  syncBrowserRoomUrl(roomCode);
+  return invite.url || roomCode;
+}
+
+function handleCustomBaseUrlInput(rawVal) {
+  const trimmed = (rawVal || '').trim();
+  if (/^https?:\/\/[^/\s]+/i.test(trimmed)) {
+    customHostedBaseUrl = trimmed.split('?')[0].split('#')[0];
+  } else {
+    customHostedBaseUrl = null;
+  }
+  if (multiSession.roomCode) {
+    populateShareFields(multiSession.roomCode);
+  }
+}
+
+function copyRoomCode() {
+  if (!multiSession.roomCode) return;
+  copyTextToClipboard(multiSession.roomCode, `Room code ${multiSession.roomCode} copied!`);
+}
+
+function downloadStandaloneHtml() {
+  const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'word_theft.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  showToast('Downloaded word_theft.html!');
+}
+
+function extractRoomCodeFromInput(raw) {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return '';
+
+  // 1. Match ?room=CODE or #room=CODE in a URL
+  const urlMatch = trimmed.match(/[?&#]room=([A-Za-z0-9]{4,10})/i);
+  if (urlMatch) return urlMatch[1].toUpperCase();
+
+  // 2. Match "Room Code: CODE" or "Code: CODE"
+  const labelMatch = trimmed.match(/(?:room|code)\s*[:#-]\s*([A-Za-z0-9]{4,10})/i);
+  if (labelMatch) return labelMatch[1].toUpperCase();
+
+  // 3. Direct alphanumeric code
+  if (/^[A-Za-z0-9]{4,10}$/.test(trimmed)) {
+    return trimmed.toUpperCase();
+  }
+
+  // 4. Fallback: extract 6-character code token
+  const tokenMatch = trimmed.match(/\b([A-Za-z0-9]{6})\b/);
+  if (tokenMatch) return tokenMatch[1].toUpperCase();
+
+  return trimmed.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6);
+}
+
+function copyTextToClipboard(text, successMsg = 'Copied to clipboard!') {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast(successMsg);
+  } catch (e) {
+    showToast('Select link above to copy');
+  }
+  document.body.removeChild(ta);
+}
+
+function copyInviteLink() {
+  const urlInput = document.getElementById('multi-share-url-input');
+  const val = urlInput ? urlInput.value : '';
+  if (!val) return;
+  copyTextToClipboard(val, 'Invite link copied!');
+}
+
+/* ============================================================================
+   5. GAME STATE, CONFIGURATION & AI SETTINGS
+   ============================================================================ */
+const MATCH_DURATION = 75.0;
+
+const DIFF_SETTINGS = {
+  chill: {
+    label: 'Chill',
+    graceMs: 6000,
+    minIntervalMs: 9000,
+    maxIntervalMs: 13000,
+    maxLen: 4,
+    stealBias: 1.2
+  },
+  rival: {
+    label: 'Rival',
+    graceMs: 4500,
+    minIntervalMs: 6500,
+    maxIntervalMs: 9500,
+    maxLen: 5,
+    stealBias: 2.0
+  },
+  brutal: {
+    label: 'Brutal',
+    graceMs: 3500,
+    minIntervalMs: 4500,
+    maxIntervalMs: 6500,
+    maxLen: 7,
+    stealBias: 3.0
+  }
+};
+
+const config = {
+  arena: 'solo', // 'solo' | 'rival' | 'multi'
+  mode: 'daily', // 'daily' | 'random'
+  difficulty: 'rival'
+};
+
+const multiSession = {
+  roomCode: null,
+  role: null, // 'HOST' | 'GUEST'
+  unsubscribe: null,
+  lastEventTs: 0,
+  roomData: null
+};
+
+const state = {
+  running: false,
+  timeLeft: MATCH_DURATION,
+  timerInterval: null,
+  aiTimeout: null,
+  aiTelegraphTimers: [],
+  letters: Array(25).fill(''),
+  owners: Array(25).fill(null), // null | 'YOU' | 'AI' | 'LOCK'
+  strengths: Array(25).fill(0),
+  aiTelegraph: new Set(),
+  aiStatus: 'idle', // 'idle' | 'scanning' | 'claiming'
+  solutions: [],
+  usedWordsYou: new Set(),
+  usedWordsAi: new Set(),
+  wave: 1,
+  stealsCount: 0,
+  bestStealWord: '',
+  bestStealTiles: 0,
+  longestWord: '',
+  dragPath: [],
+  isDragging: false
+};
+
+/* ============================================================================
+   6. SETUP UI & ARENA SWITCHING
+   ============================================================================ */
+function updateSetupButtons() {
+  // Arena buttons
+  ['solo', 'rival', 'multi'].forEach(a => {
+    const btn = document.getElementById(`arena-${a}`);
+    if (!btn) return;
+    const active = config.arena === a;
+    btn.className = active
+      ? 'py-2.5 px-2 rounded-xl border border-cyan-400 bg-cyan-500/20 text-cyan-200 text-xs font-black transition flex items-center justify-center gap-1 shadow-md shadow-cyan-500/15'
+      : 'py-2.5 px-2 rounded-xl border border-slate-800 bg-[#090D16] text-slate-400 hover:text-slate-200 text-xs font-black transition flex items-center justify-center gap-1';
+  });
+
+  // Seed buttons
+  ['daily', 'random'].forEach(m => {
+    const btn = document.getElementById(`opt-${m}`);
+    if (!btn) return;
+    const active = config.mode === m;
+    btn.className = active
+      ? 'py-2.5 px-3 rounded-xl border border-cyan-400 bg-cyan-500/20 text-cyan-200 text-xs font-black transition'
+      : 'py-2.5 px-3 rounded-xl border border-slate-800 bg-[#090D16] text-slate-400 hover:text-slate-200 text-xs font-black transition';
+  });
+
+  // Difficulty buttons (Setup + End Modal)
+  ['chill', 'rival', 'brutal'].forEach(d => {
+    const btn = document.getElementById(`diff-${d}`);
+    const endBtn = document.getElementById(`end-diff-${d}`);
+    const active = config.difficulty === d;
+    if (btn) {
+      btn.className = active
+        ? 'py-2 px-1 rounded-lg bg-cyan-500 text-slate-950 transition flex flex-col items-center shadow'
+        : 'py-2 px-1 rounded-lg text-slate-400 hover:text-slate-200 transition flex flex-col items-center';
+    }
+    if (endBtn) {
+      endBtn.className = active
+        ? 'py-1.5 px-1 rounded-lg bg-cyan-500 text-slate-950 transition text-xs font-extrabold'
+        : 'py-1.5 px-1 rounded-lg text-slate-400 hover:text-slate-200 transition text-xs font-extrabold';
+    }
+  });
+
+  // Toggle arena-specific panels
+  const seedSec = document.getElementById('seed-selector-section');
+  const soloSec = document.getElementById('solo-info-section');
+  const rivalSec = document.getElementById('rival-diff-section');
+  const multiSec = document.getElementById('multi-lobby-section');
+  const startBtn = document.getElementById('btn-start-match');
+
+  seedSec.classList.toggle('hidden', config.arena === 'multi');
+  soloSec.classList.toggle('hidden', config.arena !== 'solo');
+  rivalSec.classList.toggle('hidden', config.arena !== 'rival');
+  multiSec.classList.toggle('hidden', config.arena !== 'multi');
+
+  if (config.arena === 'solo') {
+    startBtn.classList.remove('hidden');
+    startBtn.textContent = 'Start 75s Solo Run';
+  } else if (config.arena === 'rival') {
+    startBtn.classList.remove('hidden');
+    startBtn.textContent = `Start 75s Match (${DIFF_SETTINGS[config.difficulty].label})`;
+  } else {
+    startBtn.classList.add('hidden');
+  }
+}
+
+function setArena(arena) {
+  config.arena = arena;
+  updateSetupButtons();
+  if (arena === 'multi') {
+    if (!multiSession.roomCode) {
+      createMultiplayerRoom(true);
+    }
+  } else if (multiSession.roomCode) {
+    leaveMultiplayerRoom(true);
+  }
+}
+
+function setMode(mode) {
+  config.mode = mode;
+  updateSetupButtons();
+}
+
+function setDifficulty(diff) {
+  config.difficulty = diff;
+  updateSetupButtons();
+}
+
+function openSetupModal() {
+  stopMatchTimers();
+  state.running = false;
+  updateSetupButtons();
+  const modal = document.getElementById('setup-modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeSetupModal() {
+  const modal = document.getElementById('setup-modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function closeEndModal() {
+  const modal = document.getElementById('end-modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+/* ============================================================================
+   7. MULTIPLAYER ROOM CREATION, JOINING & LIVE SYNC
+   ============================================================================ */
+function leaveMultiplayerRoom(silent = false) {
+  if (multiSession.unsubscribe) {
+    multiSession.unsubscribe();
+    multiSession.unsubscribe = null;
+  }
+  multiSession.roomCode = null;
+  multiSession.role = null;
+  multiSession.lastEventTs = 0;
+  multiSession.roomData = null;
+  syncBrowserRoomUrl(null);
+
+  const codeEl = document.getElementById('multi-room-code-display');
+  const urlInput = document.getElementById('multi-share-url-input');
+  if (codeEl) codeEl.textContent = '------';
+  if (urlInput) urlInput.value = '';
+
+  if (!silent) {
+    showToast('Left multiplayer room');
+  }
+}
+
+async function createMultiplayerRoom(autoTriggered = false) {
+  leaveMultiplayerRoom(true);
+  const roomCode = generateRoomCode();
+  multiSession.roomCode = roomCode;
+  multiSession.role = 'HOST';
+  const { letters } = generatePlayableBoard(`MP-${roomCode}-${Date.now()}`);
+  try {
+    const room = await roomRequest('create', roomCode, { letters });
+    if (multiSession.roomCode !== roomCode) return;
+    const invite = populateShareFields(roomCode);
+    document.getElementById('multi-status-pill').textContent = 'Room ready';
+    document.getElementById('multi-waiting-sub').textContent = 'Waiting for friend — the match starts automatically when they join.';
+    if (!autoTriggered) copyTextToClipboard(invite, 'Invite copied!');
+    subscribeToMultiplayerRoom(roomCode);
+  } catch (error) { showToast(error.message); }
+}
+
+async function joinMultiplayerRoom(explicitCode = null) {
+  const roomCode = extractRoomCodeFromInput(explicitCode || document.getElementById('join-room-input').value);
+  if (roomCode.length < 4) return showToast('Enter a valid room link or code');
+  document.getElementById('multi-waiting-sub').textContent = 'Joining your friend…';
+  try {
+    const room = await roomRequest('join', roomCode);
+    leaveMultiplayerRoom(true);
+    config.arena = 'multi';
+    multiSession.roomCode = roomCode;
+    multiSession.role = room.role;
+    populateShareFields(roomCode);
+    applyMultiplayerSnapshot(room);
+    subscribeToMultiplayerRoom(roomCode);
+  } catch (error) {
+    document.getElementById('multi-waiting-sub').textContent = error.message;
+    showToast(error.message);
+  }
+}
+
+function subscribeToMultiplayerRoom(roomCode) {
+  let stopped = false;
+  let timer;
+  async function poll() {
+    try {
+      const room = await roomRequest('read', roomCode);
+      if (!stopped && multiSession.roomCode === roomCode) applyMultiplayerSnapshot(room);
+    } catch (error) {
+      if (!stopped) document.getElementById('multi-waiting-sub').textContent = error.message;
+    }
+    if (!stopped) timer = setTimeout(poll, 750);
+  }
+  multiSession.unsubscribe = () => { stopped = true; clearTimeout(timer); };
+  poll();
+}
+
+function applyMultiplayerSnapshot(data) {
+  multiSession.roomData = data;
+  const isHost = multiSession.role === 'HOST';
+
+  if (data.status === 'active') {
+    const startMs = data.startedAt || Date.now();
+    const elapsed = (Date.now() - startMs) / 1000;
+    const remaining = Math.max(0, (data.duration || MATCH_DURATION) - elapsed);
+
+    if (!state.running && remaining > 0.5) {
+      // Launch live match for both players!
+      closeSetupModal();
+      closeEndModal();
+      stopMatchTimers();
+
+      state.running = true;
+      state.timeLeft = remaining;
+      state.letters = data.letters.slice();
+      state.solutions = solveBoardWords(state.letters);
+      state.dragPath = [];
+      state.isDragging = false;
+      state.aiTelegraph.clear();
+      state.aiStatus = 'idle';
+
+      document.getElementById('mode-label').textContent = `1v1 Friend • Room ${data.roomCode}`;
+      document.getElementById('hud-left-label').textContent = 'You';
+      document.getElementById('hud-right-label').textContent = 'Friend';
+      document.getElementById('hud-right-dot').classList.remove('hidden');
+      document.getElementById('rival-status-badge').classList.add('hidden');
+      document.getElementById('rule-hint').innerHTML =
+        `Live 1v1! Steal <strong class="text-rose-400">Friend's tiles</strong> with a strictly longer word.`;
+
+      startMatchClock();
+      showToast('Friend connected! Match started!');
+    }
+
+    // Map HOST / GUEST perspectives to YOU (Cyan) and AI/RIVAL (Crimson)
+    state.owners = data.owners.map(o => {
+      if (!o) return null;
+      if (isHost) return o === 'HOST' ? 'YOU' : 'AI';
+      return o === 'GUEST' ? 'YOU' : 'AI';
+    });
+    state.strengths = data.strengths.slice();
+    state.usedWordsYou = new Set(isHost ? (data.hostUsed || []) : (data.guestUsed || []));
+    state.usedWordsAi = new Set(isHost ? (data.guestUsed || []) : (data.hostUsed || []));
+    state.stealsCount = isHost ? (data.hostSteals || 0) : (data.guestSteals || 0);
+    state.bestStealTiles = isHost ? (data.hostBestSteal || 0) : (data.guestBestSteal || 0);
+    state.longestWord = isHost ? (data.hostLongest || '') : (data.guestLongest || '');
+
+    if (data.lastEvent && data.lastEvent.ts > multiSession.lastEventTs) {
+      multiSession.lastEventTs = data.lastEvent.ts;
+      const evByYou = (isHost && data.lastEvent.by === 'HOST') || (!isHost && data.lastEvent.by === 'GUEST');
+      const actor = evByYou ? 'You' : 'Friend';
+      const color = evByYou ? 'text-cyan-300' : 'text-rose-400';
+      const stealTxt = data.lastEvent.stolen > 0 ? ` (stole ${data.lastEvent.stolen}!)` : '';
+      setTicker(`<strong class="${color}">${actor}</strong> claimed <strong class="text-white">${data.lastEvent.word}</strong>${stealTxt}`);
+      if (!evByYou) {
+        if (data.lastEvent.stolen > 0) playStealSound();
+        else playClaimSound();
+      }
+      renderBoard(new Set(data.lastEvent.path || []));
+    } else {
+      renderBoard();
+    }
+    updateHUD();
+  }
+}
+
+async function submitMultiplayerWord(word, path) {
+  try {
+    const room = await roomRequest('move', multiSession.roomCode, { word, path });
+    applyMultiplayerSnapshot(room);
+    playClaimSound();
+  } catch (error) { playErrorSound(); showToast(error.message); }
+}
+
+/* ============================================================================
+   8. SOLO CONQUEST & 1v1 BOT MATCH LIFECYCLE
+   ============================================================================ */
+function stopMatchTimers() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+  if (state.aiTimeout) {
+    clearTimeout(state.aiTimeout);
+    state.aiTimeout = null;
+  }
+  state.aiTelegraphTimers.forEach(t => clearTimeout(t));
+  state.aiTelegraphTimers = [];
+}
+
+function setupWaveBoard(waveNum) {
+  const baseSeed = config.mode === 'daily'
+    ? `${getTodaySeedString()}-W${waveNum}`
+    : `RND-${Date.now()}-${Math.random()}`;
+  const { letters, solutions } = generatePlayableBoard(baseSeed);
+
+  state.letters = letters;
+  state.solutions = solutions;
+  state.owners = Array(25).fill(null);
+  state.strengths = Array(25).fill(0);
+  state.usedWordsYou.clear();
+  state.usedWordsAi.clear();
+  state.dragPath = [];
+  state.isDragging = false;
+  state.aiTelegraph.clear();
+  state.aiStatus = 'idle';
+
+  // In Solo Conquest, spawn amber lock tiles scaled by wave
+  if (config.arena === 'solo') {
+    const rng = createPRNG(hashSeedString(`${baseSeed}-LOCKS`));
+    const lockCount = Math.min(10, 3 + waveNum);
+    const indices = Array.from({ length: 25 }, (_, i) => i);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    for (let k = 0; k < lockCount; k++) {
+      const idx = indices[k];
+      state.owners[idx] = 'LOCK';
+      const maxStr = waveNum === 1 ? 3 : (waveNum === 2 ? 4 : 5);
+      state.strengths[idx] = 3 + Math.floor(rng() * (maxStr - 2));
+    }
+  }
+}
+
+function startMatch() {
+  if (config.arena === 'multi') {
+    copyInviteLink();
+    return;
+  }
+
+  closeSetupModal();
+  closeEndModal();
+  stopMatchTimers();
+
+  state.running = true;
+  state.timeLeft = MATCH_DURATION;
+  state.wave = 1;
+  state.stealsCount = 0;
+  state.bestStealWord = '';
+  state.bestStealTiles = 0;
+  state.longestWord = '';
+
+  setupWaveBoard(1);
+
+  if (config.arena === 'solo') {
+    document.getElementById('mode-label').textContent =
+      `Solo Conquest • ${config.mode === 'daily' ? 'Daily' : 'Random'}`;
+    document.getElementById('hud-left-label').textContent = 'Conquered';
+    document.getElementById('hud-right-label').textContent = `Wave ${state.wave}`;
+    document.getElementById('hud-right-dot').classList.add('hidden');
+    document.getElementById('rival-status-badge').classList.add('hidden');
+    document.getElementById('rule-hint').innerHTML =
+      `Release to auto-claim. Conquer all <strong class="text-cyan-300">25 tiles</strong> to clear Wave 1 (+10s)!`;
+    setTicker(`Wave 1 started! Break amber locks with longer words.`);
+  } else {
+    const diffLabel = DIFF_SETTINGS[config.difficulty].label;
+    document.getElementById('mode-label').textContent =
+      `1v1 ${diffLabel} • ${config.mode === 'daily' ? 'Daily' : 'Random'}`;
+    document.getElementById('hud-left-label').textContent = 'You';
+    document.getElementById('hud-right-label').textContent = diffLabel;
+    document.getElementById('hud-right-dot').classList.remove('hidden');
+    document.getElementById('rule-hint').innerHTML =
+      `Steal <strong class="text-rose-400">Rival tiles</strong> with a strictly longer word. 6+ letters fortify!`;
+    setTicker(`Match started! Scan the grid while ${diffLabel} warms up...`);
+
+    state.aiStatus = 'scanning';
+    updateRivalBadge();
+    scheduleNextAiMove(DIFF_SETTINGS[config.difficulty].graceMs);
+  }
+
+  renderBoard();
+  updateHUD();
+  startMatchClock();
+}
+
+function startMatchClock() {
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  const timerPill = document.getElementById('timer-pill');
+
+  state.timerInterval = setInterval(() => {
+    if (!state.running) return;
+    state.timeLeft = Math.max(0, +(state.timeLeft - 0.1).toFixed(1));
+    timerPill.textContent = `${state.timeLeft.toFixed(1)}s`;
+
+    if (state.timeLeft <= 10) {
+      timerPill.classList.remove('text-amber-400');
+      timerPill.classList.add('text-rose-400', 'animate-pulse');
+    } else {
+      timerPill.classList.add('text-amber-400');
+      timerPill.classList.remove('text-rose-400', 'animate-pulse');
+    }
+
+    if (state.timeLeft <= 0) {
+      finishMatch();
+    }
+  }, 100);
+}
+
+function finishMatch() {
+  stopMatchTimers();
+  state.running = false;
+  state.isDragging = false;
+  state.dragPath = [];
+  updateDragVisuals();
+
+  const youTiles = state.owners.filter(o => o === 'YOU').length;
+  const aiTiles = state.owners.filter(o => o === 'AI').length;
+
+  const endIcon = document.getElementById('end-icon');
+  const endTitle = document.getElementById('end-title');
+  const endSub = document.getElementById('end-sub');
+  const endDiffSec = document.getElementById('end-diff-section');
+  const rematchBtn = document.getElementById('btn-end-rematch');
+
+  endDiffSec.classList.toggle('hidden', config.arena !== 'rival');
+  rematchBtn.textContent = config.arena === 'multi' ? 'Rematch' : 'Play Again';
+
+  if (config.arena === 'solo') {
+    const totalConquered = (state.wave - 1) * 25 + youTiles;
+    endIcon.textContent = '⚡';
+    endIcon.className = 'inline-flex items-center justify-center w-14 h-14 rounded-2xl text-3xl mb-2 bg-cyan-500/20 border border-cyan-400/40';
+    endTitle.textContent = `WAVE ${state.wave} REACHED`;
+    endSub.textContent = `You conquered ${totalConquered} total tiles across ${state.wave} wave${state.wave > 1 ? 's' : ''}!`;
+
+    document.getElementById('end-you').textContent = totalConquered;
+    document.getElementById('end-stat1-lbl').textContent = 'Conquered';
+    document.getElementById('end-ai').textContent = `W${state.wave}`;
+    document.getElementById('end-stat2-lbl').textContent = 'Wave';
+    document.getElementById('end-steals').textContent = state.stealsCount;
+    document.getElementById('end-stat3-lbl').textContent = 'Unlocks';
+    document.getElementById('end-best-lbl').textContent = 'Best Unlock';
+  } else {
+    const oppName = config.arena === 'multi' ? 'Friend' : DIFF_SETTINGS[config.difficulty].label;
+    const won = youTiles > aiTiles;
+    const draw = youTiles === aiTiles;
+
+    endIcon.textContent = won ? '🏆' : (draw ? '🤝' : '⚔️');
+    endIcon.className = won
+      ? 'inline-flex items-center justify-center w-14 h-14 rounded-2xl text-3xl mb-2 bg-emerald-500/20 border border-emerald-400/40'
+      : 'inline-flex items-center justify-center w-14 h-14 rounded-2xl text-3xl mb-2 bg-rose-500/20 border border-rose-400/40';
+    endTitle.textContent = won ? 'VICTORY!' : (draw ? 'DEAD HEAT!' : `${oppName.toUpperCase()} WINS`);
+    endSub.textContent = won
+      ? `You dominated the board ${youTiles} to ${aiTiles}!`
+      : (draw ? `Tied at ${youTiles} tiles each at the buzzer.` : `${oppName} held ${aiTiles} tiles to your ${youTiles}.`);
+
+    document.getElementById('end-you').textContent = youTiles;
+    document.getElementById('end-stat1-lbl').textContent = 'You';
+    document.getElementById('end-ai').textContent = aiTiles;
+    document.getElementById('end-stat2-lbl').textContent = oppName;
+    document.getElementById('end-steals').textContent = state.stealsCount;
+    document.getElementById('end-stat3-lbl').textContent = 'Steals';
+    document.getElementById('end-best-lbl').textContent = 'Best Single Steal';
+  }
+
+  document.getElementById('end-longest').textContent = state.longestWord || '—';
+  document.getElementById('end-best-steal').textContent = state.bestStealTiles > 0
+    ? `${state.bestStealWord} (+${state.bestStealTiles})`
+    : '—';
+  document.getElementById('end-total-words').textContent = state.usedWordsYou.size;
+
+  updateSetupButtons();
+  const modal = document.getElementById('end-modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+async function handlePlayAgainClick() {
+  if (config.arena === 'multi' && multiSession.roomCode) {
+    try {
+      const { letters } = generatePlayableBoard(`RM-${Date.now()}`);
+      const room = await roomRequest('rematch', multiSession.roomCode, { letters });
+      applyMultiplayerSnapshot(room);
+    } catch (error) { showToast(error.message); }
+    return;
+  }
+  startMatch();
+}
+
+function shareResult() {
+  const youTiles = state.owners.filter(o => o === 'YOU').length;
+  const aiTiles = state.owners.filter(o => o === 'AI').length;
+  let text = '';
+  if (config.arena === 'solo') {
+    const total = (state.wave - 1) * 25 + youTiles;
+    text = `WORD THEFT (Solo Conquest)\nWave ${state.wave} • ${total} Tiles Conquered\nLongest: ${state.longestWord || '—'}`;
+  } else {
+    const opp = config.arena === 'multi' ? 'Friend' : DIFF_SETTINGS[config.difficulty].label;
+    text = `WORD THEFT (1v1 vs ${opp})\nYou ${youTiles} — ${aiTiles} ${opp} (${state.stealsCount} steals)\nLongest: ${state.longestWord || '—'}`;
+  }
+  copyTextToClipboard(text, 'Score summary copied!');
+}
+
+/* ============================================================================
+   9. HUMAN-PACED AI OPPONENT (1v1 BOT)
+   ============================================================================ */
+function updateRivalBadge() {
+  const badge = document.getElementById('rival-status-badge');
+  if (!badge) return;
+  if (config.arena !== 'rival' || !state.running) {
+    badge.classList.add('hidden');
+    return;
+  }
+  badge.classList.remove('hidden');
+  if (state.aiStatus === 'claiming') {
+    badge.textContent = 'CLAIMING!';
+    badge.className = 'shrink-0 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-rose-500 text-white animate-pulse';
+  } else {
+    badge.textContent = 'SCANNING';
+    badge.className = 'shrink-0 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-slate-800 text-slate-400';
+  }
+}
+
+function scheduleNextAiMove(delayMs) {
+  if (state.aiTimeout) clearTimeout(state.aiTimeout);
+  state.aiTimeout = setTimeout(() => {
+    if (!state.running || config.arena !== 'rival') return;
+    executeAiTurn();
+  }, delayMs);
+}
+
+function executeAiTurn() {
+  const cfg = DIFF_SETTINGS[config.difficulty];
+  const candidates = [];
+
+  for (const sol of state.solutions) {
+    if (state.usedWordsAi.has(sol.word)) continue;
+    if (sol.word.length > cfg.maxLen) continue;
+
+    let blocked = false;
+    let score = sol.word.length * 1.1;
+    let steals = 0;
+
+    for (const idx of sol.path) {
+      const owner = state.owners[idx];
+      const str = state.strengths[idx];
+      if (owner === 'YOU') {
+        if (str >= sol.word.length) {
+          blocked = true;
+          break;
+        }
+        score += cfg.stealBias;
+        steals++;
+      } else if (owner === null) {
+        score += 1.0;
+      } else {
+        score += 0.2;
+      }
+    }
+
+    if (!blocked && (steals > 0 || score > sol.word.length * 1.1 + 0.5)) {
+      candidates.push({ ...sol, score, steals });
+    }
+  }
+
+  if (candidates.length === 0) {
+    scheduleNextAiMove(3000);
+    return;
+  }
+
+  candidates.sort((a, b) => b.score - a.score);
+  const topPool = candidates.slice(0, Math.min(6, candidates.length));
+  const chosen = topPool[Math.floor(Math.random() * topPool.length)];
+
+  // Telegraph path letter-by-letter over ~950ms before locking in
+  state.aiStatus = 'claiming';
+  updateRivalBadge();
+  state.aiTelegraph.clear();
+
+  const stepDelay = Math.floor(900 / chosen.path.length);
+  chosen.path.forEach((tileIdx, step) => {
+    const t = setTimeout(() => {
+      if (!state.running) return;
+      state.aiTelegraph.add(tileIdx);
+      renderBoard();
+    }, step * stepDelay);
+    state.aiTelegraphTimers.push(t);
+  });
+
+  const commitTimer = setTimeout(() => {
+    if (!state.running) return;
+    state.aiTelegraph.clear();
+    state.aiStatus = 'scanning';
+    updateRivalBadge();
+
+    // Re-verify none of the tiles were fortified above chosen.word.length while telegraphing
+    let actualSteals = 0;
+    for (const idx of chosen.path) {
+      if (state.owners[idx] === 'YOU' && state.strengths[idx] >= chosen.word.length) {
+        // Player fortified in time!
+        renderBoard();
+        const nextWait = cfg.minIntervalMs + Math.random() * (cfg.maxIntervalMs - cfg.minIntervalMs);
+        scheduleNextAiMove(nextWait);
+        return;
+      }
+      if (state.owners[idx] === 'YOU') actualSteals++;
+    }
+
+    state.usedWordsAi.add(chosen.word);
+    for (const idx of chosen.path) {
+      state.owners[idx] = 'AI';
+      state.strengths[idx] = chosen.word.length;
+    }
+
+    const diffLabel = cfg.label;
+    const stealTxt = actualSteals > 0 ? ` (stole ${actualSteals}!)` : '';
+    setTicker(`<strong class="text-rose-400">${diffLabel}</strong> claimed <strong class="text-white">${chosen.word}</strong>${stealTxt}`);
+    renderBoard(new Set(chosen.path));
+    updateHUD();
+
+    const extraThink = Math.max(0, chosen.word.length - 3) * 700;
+    const nextWait = cfg.minIntervalMs + Math.random() * (cfg.maxIntervalMs - cfg.minIntervalMs) + extraThink;
+    scheduleNextAiMove(nextWait);
+  }, chosen.path.length * stepDelay + 120);
+
+  state.aiTelegraphTimers.push(commitTimer);
+}
+
+/* ============================================================================
+   10. CLICK-AND-DRAG / TOUCH-DRAG PATH ENGINE & AUTO-CLAIM
+   ============================================================================ */
+function isAdjacent(idxA, idxB) {
+  const rA = Math.floor(idxA / 5);
+  const cA = idxA % 5;
+  const rB = Math.floor(idxB / 5);
+  const cB = idxB % 5;
+  return Math.abs(rA - rB) <= 1 && Math.abs(cA - cB) <= 1 && idxA !== idxB;
+}
+
+function getHitTileIndex(clientX, clientY) {
+  const grid = document.getElementById('grid-cells');
+  if (!grid) return -1;
+  const rect = grid.getBoundingClientRect();
+  const relX = clientX - rect.left;
+  const relY = clientY - rect.top;
+  if (relX < 0 || relY < 0 || relX > rect.width || relY > rect.height) return -1;
+
+  const cellW = rect.width / 5;
+  const cellH = rect.height / 5;
+  const col = Math.floor(relX / cellW);
+  const row = Math.floor(relY / cellH);
+  if (col < 0 || col >= 5 || row < 0 || row >= 5) return -1;
+
+  // Generous circular hitbox (~78% radius) so diagonal drags feel effortless
+  const centerX = (col + 0.5) * cellW;
+  const centerY = (row + 0.5) * cellH;
+  const dist = Math.hypot(relX - centerX, relY - centerY);
+  const maxRadius = Math.min(cellW, cellH) * 0.44;
+  if (dist > maxRadius) return -1;
+
+  return row * 5 + col;
+}
+
+function evaluateCurrentDrag() {
+  const word = state.dragPath.map(i => state.letters[i]).join('');
+  if (word.length === 0) {
+    return { word: '', status: 'idle', label: '', steals: 0, needed: 0 };
+  }
+  if (word.length < 3) {
+    return { word, status: 'short', label: `${word.length}/3`, steals: 0, needed: 3 };
+  }
+  if (state.usedWordsYou.has(word)) {
+    return { word, status: 'used', label: 'USED', steals: 0, needed: 0 };
+  }
+
+  let maxBlocked = 0;
+  let steals = 0;
+  for (const idx of state.dragPath) {
+    const owner = state.owners[idx];
+    const str = state.strengths[idx];
+    if (owner === 'AI' || owner === 'LOCK') {
+      if (str >= word.length && str + 1 > maxBlocked) {
+        maxBlocked = str + 1;
+      } else {
+        steals++;
+      }
+    }
+  }
+
+  if (maxBlocked > 0) {
+    return { word, status: 'blocked', label: `NEED ${maxBlocked}+`, steals, needed: maxBlocked };
+  }
+
+  const inLocalDict = DICT_SET.has(word);
+  if (inLocalDict) {
+    if (steals > 0) {
+      const verb = config.arena === 'solo' ? 'UNLOCK' : 'STEAL';
+      return { word, status: 'steal', label: `${verb} +${steals}`, steals, needed: 0 };
+    }
+    return { word, status: 'valid', label: word.length >= 6 ? 'FORTIFY ✓' : 'CLAIM ✓', steals: 0, needed: 0 };
+  }
+
+  return { word, status: 'candidate', label: 'RELEASE TO CHECK', steals, needed: 0 };
+}
+
+function updateDragVisuals() {
+  const pill = document.getElementById('drag-pill');
+  const wordEl = document.getElementById('drag-word');
+  const badgeEl = document.getElementById('drag-badge');
+  const svg = document.getElementById('drag-svg');
+
+  const info = evaluateCurrentDrag();
+
+  if (info.status === 'idle') {
+    pill.className = 'px-4 py-1.5 rounded-full bg-[#111827] border border-slate-700/90 flex items-center gap-2.5 shadow-md transition-all duration-150';
+    wordEl.textContent = 'DRAG TO SPELL';
+    wordEl.className = 'font-mono text-base font-black tracking-[0.18em] text-slate-500';
+    badgeEl.classList.add('hidden');
+  } else {
+    wordEl.textContent = info.word;
+    badgeEl.classList.remove('hidden');
+    badgeEl.textContent = info.label;
+
+    if (info.status === 'blocked' || info.status === 'used') {
+      pill.className = 'px-4 py-1.5 rounded-full bg-rose-950/80 border border-rose-500 flex items-center gap-2.5 shadow-lg shadow-rose-500/20';
+      wordEl.className = 'font-mono text-base font-black tracking-[0.18em] text-rose-200';
+      badgeEl.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-rose-500 text-white';
+    } else if (info.status === 'steal') {
+      pill.className = 'px-4 py-1.5 rounded-full bg-amber-950/80 border border-amber-400 flex items-center gap-2.5 shadow-lg shadow-amber-500/20';
+      wordEl.className = 'font-mono text-base font-black tracking-[0.18em] text-amber-200';
+      badgeEl.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950';
+    } else if (info.status === 'valid') {
+      pill.className = 'px-4 py-1.5 rounded-full bg-cyan-950/90 border border-cyan-400 flex items-center gap-2.5 shadow-lg shadow-cyan-500/25';
+      wordEl.className = 'font-mono text-base font-black tracking-[0.18em] text-cyan-200';
+      badgeEl.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-cyan-400 text-slate-950';
+    } else {
+      pill.className = 'px-4 py-1.5 rounded-full bg-[#111827] border border-slate-500 flex items-center gap-2.5 shadow-md';
+      wordEl.className = 'font-mono text-base font-black tracking-[0.18em] text-white';
+      badgeEl.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-700 text-slate-200';
+    }
+  }
+
+  // Draw glowing SVG path across selected tiles
+  if (state.dragPath.length === 0) {
+    svg.innerHTML = '';
+    return;
+  }
+
+  const pts = state.dragPath.map(idx => {
+    const r = Math.floor(idx / 5);
+    const c = idx % 5;
+    return { x: c * 20 + 10, y: r * 20 + 10 };
+  });
+
+  const strokeColor = (info.status === 'blocked' || info.status === 'used')
+    ? '#F43F5E'
+    : (info.status === 'steal' ? '#FBBF24' : '#22D3EE');
+
+  let svgContent = '';
+  if (pts.length > 1) {
+    const pointsStr = pts.map(p => `${p.x},${p.y}`).join(' ');
+    svgContent += `<polyline points="${pointsStr}" fill="none" stroke="${strokeColor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />`;
+  }
+  pts.forEach(p => {
+    svgContent += `<circle cx="${p.x}" cy="${p.y}" r="2.2" fill="${strokeColor}" />`;
+  });
+  svg.innerHTML = svgContent;
+}
+
+function handlePointerDown(e) {
+  if (!state.running) return;
+  const idx = getHitTileIndex(e.clientX, e.clientY);
+  if (idx === -1) return;
+
+  getAudioContext();
+  state.isDragging = true;
+  state.dragPath = [idx];
+  playDragNote(0);
+  renderBoard();
+  updateDragVisuals();
+}
+
+function handlePointerMove(e) {
+  if (!state.isDragging || !state.running) return;
+  const idx = getHitTileIndex(e.clientX, e.clientY);
+  if (idx === -1) return;
+
+  const len = state.dragPath.length;
+  const lastIdx = state.dragPath[len - 1];
+  if (idx === lastIdx) return;
+
+  // Backtrack one step if sliding back onto previous tile
+  if (len >= 2 && idx === state.dragPath[len - 2]) {
+    state.dragPath.pop();
+    playDragNote(state.dragPath.length - 1);
+    renderBoard();
+    updateDragVisuals();
+    return;
+  }
+
+  // Add adjacent unused tile
+  if (!state.dragPath.includes(idx) && isAdjacent(lastIdx, idx)) {
+    state.dragPath.push(idx);
+    playDragNote(state.dragPath.length - 1);
+    renderBoard();
+    updateDragVisuals();
+  }
+}
+
+async function handlePointerUp() {
+  if (!state.isDragging) return;
+  state.isDragging = false;
+
+  const path = state.dragPath.slice();
+  const info = evaluateCurrentDrag();
+  state.dragPath = [];
+  renderBoard();
+  updateDragVisuals();
+
+  if (!state.running || path.length < 3) return;
+
+  if (info.status === 'used') {
+    playErrorSound();
+    showToast(`"${info.word}" already played`);
+    return;
+  }
+  if (info.status === 'blocked') {
+    playErrorSound();
+    showToast(`Need ${info.needed}+ letters to break lock!`);
+    return;
+  }
+
+  let valid = info.status === 'valid' || info.status === 'steal';
+  if (!valid && info.status === 'candidate') {
+    const wordEl = document.getElementById('drag-word');
+    if (wordEl) wordEl.textContent = `CHECKING ${info.word}...`;
+    valid = await checkWordValidAsync(info.word);
+    updateDragVisuals();
+  }
+
+  if (!valid || !state.running) {
+    playErrorSound();
+    showToast(`"${info.word}" not in dictionary`);
+    return;
+  }
+
+  if (config.arena === 'multi') {
+    await submitMultiplayerWord(info.word, path);
+    return;
+  }
+
+  // Solo Conquest or 1v1 Bot local claim
+  let actualSteals = 0;
+  for (const idx of path) {
+    const o = state.owners[idx];
+    if ((o === 'AI' || o === 'LOCK') && state.strengths[idx] >= info.word.length) {
+      playErrorSound();
+      showToast(`Tile fortified! Need ${state.strengths[idx] + 1}+ letters`);
+      return;
+    }
+    if (o === 'AI' || o === 'LOCK') actualSteals++;
+  }
+
+  state.usedWordsYou.add(info.word);
+  for (const idx of path) {
+    state.owners[idx] = 'YOU';
+    state.strengths[idx] = info.word.length;
+  }
+
+  if (info.word.length > state.longestWord.length) {
+    state.longestWord = info.word;
+  }
+  if (actualSteals > 0) {
+    state.stealsCount += actualSteals;
+    if (actualSteals > state.bestStealTiles) {
+      state.bestStealTiles = actualSteals;
+      state.bestStealWord = info.word;
+    }
+    playStealSound();
+  } else {
+    playClaimSound();
+  }
+
+  const verb = config.arena === 'solo' ? 'unlocked' : 'stole';
+  const stealNote = actualSteals > 0 ? ` (${verb} ${actualSteals}!)` : '';
+  setTicker(`<strong class="text-cyan-300">You</strong> claimed <strong class="text-white">${info.word}</strong>${stealNote}`);
+
+  renderBoard(new Set(path));
+  updateHUD();
+
+  // Check Solo Wave Clear (25/25 tiles conquered)
+  if (config.arena === 'solo') {
+    const ownedCount = state.owners.filter(o => o === 'YOU').length;
+    if (ownedCount === 25) {
+      state.wave += 1;
+      state.timeLeft = +(state.timeLeft + 10.0).toFixed(1);
+      playStealSound();
+      triggerBonusFloater('+10.0s WAVE CLEAR!');
+      showToast(`Wave ${state.wave - 1} cleared! +10.0s bonus!`);
+      document.getElementById('hud-right-label').textContent = `Wave ${state.wave}`;
+      document.getElementById('rule-hint').innerHTML =
+        `Release to auto-claim. Conquer all <strong class="text-cyan-300">25 tiles</strong> to clear Wave ${state.wave} (+10s)!`;
+      setupWaveBoard(state.wave);
+      renderBoard();
+      updateHUD();
+    }
+  }
+}
+
+/* ============================================================================
+   11. BOARD RENDERING, HUD & TOAST HELPERS
+   ============================================================================ */
+function renderBoard(justClaimedSet = new Set()) {
+  const container = document.getElementById('grid-cells');
+  if (!container) return;
+
+  const dragSet = new Set(state.dragPath);
+
+  container.innerHTML = state.letters.map((ch, idx) => {
+    const owner = state.owners[idx];
+    const str = state.strengths[idx];
+    const isDrag = dragSet.has(idx);
+    const isAiTele = state.aiTelegraph.has(idx);
+    const isPop = justClaimedSet.has(idx);
+
+    let cls = 'bg-[#131C2E] border-slate-700/80 text-slate-100';
+    let badge = '';
+
+    if (isDrag) {
+      cls = 'bg-cyan-400 border-white text-slate-950 scale-95 shadow-[0_0_20px_rgba(34,211,238,0.65)]';
+    } else if (isAiTele) {
+      cls = 'bg-rose-500 border-amber-300 text-white scale-95 shadow-[0_0_18px_rgba(244,63,94,0.75)]';
+    } else if (owner === 'YOU') {
+      const fortified = str >= 6;
+      cls = fortified
+        ? 'bg-cyan-950/95 border-amber-400 text-cyan-200 shadow-[inset_0_0_12px_rgba(251,191,36,0.25)]'
+        : 'bg-cyan-950/90 border-cyan-500/80 text-cyan-200';
+      badge = `<span class="absolute top-1 right-1.5 font-mono text-[9px] font-black ${fortified ? 'text-amber-300' : 'text-cyan-400/90'}">${str}</span>`;
+    } else if (owner === 'AI') {
+      const fortified = str >= 6;
+      cls = fortified
+        ? 'bg-rose-950/95 border-amber-400 text-rose-200 shadow-[inset_0_0_12px_rgba(251,191,36,0.25)]'
+        : 'bg-rose-950/90 border-rose-500/80 text-rose-200';
+      badge = `<span class="absolute top-1 right-1.5 font-mono text-[9px] font-black ${fortified ? 'text-amber-300' : 'text-rose-400/90'}">${str}</span>`;
+    } else if (owner === 'LOCK') {
+      cls = 'bg-amber-950/80 border-amber-500/80 text-amber-200 shadow-[inset_0_0_14px_rgba(245,158,11,0.22)]';
+      badge = `<span class="absolute top-1 right-1.5 font-mono text-[9px] font-black text-amber-400">🔒${str}</span>`;
+    }
+
+    return `
+      <div class="tile-card relative rounded-2xl border-2 flex items-center justify-center font-black text-2xl sm:text-[26px] ${cls} ${isPop ? 'anim-claim' : ''}">
+        <span>${ch}</span>
+        ${badge}
+      </div>
+    `;
+  }).join('');
+}
+
+function updateHUD() {
+  const youTiles = state.owners.filter(o => o === 'YOU').length;
+  const aiTiles = state.owners.filter(o => o === 'AI').length;
+  const openTiles = 25 - youTiles - aiTiles;
+
+  document.getElementById('you-score').textContent = youTiles;
+  document.getElementById('neutral-score').textContent = openTiles;
+
+  if (config.arena === 'solo') {
+    document.getElementById('ai-score').textContent = `${youTiles}/25`;
+  } else {
+    document.getElementById('ai-score').textContent = aiTiles;
+  }
+
+  document.getElementById('bar-you').style.width = `${(youTiles / 25) * 100}%`;
+  document.getElementById('bar-neutral').style.width = `${(openTiles / 25) * 100}%`;
+  document.getElementById('bar-ai').style.width = `${(aiTiles / 25) * 100}%`;
+
+  const count = state.usedWordsYou.size;
+  document.getElementById('words-count').textContent = `${count} ${count === 1 ? 'word' : 'words'}`;
+}
+
+function setTicker(html) {
+  const el = document.getElementById('ticker-text');
+  if (el) el.innerHTML = html;
+}
+
+function triggerBonusFloater(text) {
+  const el = document.getElementById('bonus-floater');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.remove('hidden', 'anim-bonus');
+  void el.offsetWidth;
+  el.classList.add('anim-bonus');
+  setTimeout(() => el.classList.add('hidden'), 950);
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  const inner = document.getElementById('toast-inner');
+  if (!toast || !inner) return;
+  inner.textContent = msg;
+  toast.classList.remove('opacity-0', '-translate-y-2');
+  toast.classList.add('opacity-100', 'translate-y-0');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('opacity-100', 'translate-y-0');
+    toast.classList.add('opacity-0', '-translate-y-2');
+  }, 1900);
+}
+
+// Attach pointer listeners to the board wrapper
+const boardWrap = document.getElementById('board-wrap');
+boardWrap.addEventListener('pointerdown', handlePointerDown);
+window.addEventListener('pointermove', handlePointerMove);
+window.addEventListener('pointerup', handlePointerUp);
+window.addEventListener('pointercancel', handlePointerUp);
+
+// Expose handlers globally for inline HTML attributes
+window.toggleMute = toggleMute;
+window.openSetupModal = openSetupModal;
+window.closeEndModal = closeEndModal;
+window.setArena = setArena;
+window.setMode = setMode;
+window.setDifficulty = setDifficulty;
+window.createMultiplayerRoom = createMultiplayerRoom;
+window.copyInviteLink = copyInviteLink;
+window.copyRoomCode = copyRoomCode;
+window.handleCustomBaseUrlInput = handleCustomBaseUrlInput;
+window.downloadStandaloneHtml = downloadStandaloneHtml;
+window.joinMultiplayerRoom = joinMultiplayerRoom;
+window.startMatch = startMatch;
+window.handlePlayAgainClick = handlePlayAgainClick;
+window.shareResult = shareResult;
+
+// Boot on Load & Detect ?room= Invite Link
+window.onload = async function() {
+  const params = new URLSearchParams(window.location.search);
+  const hashMatch = window.location.hash.match(/room=([A-Za-z0-9]{4,10})/i);
+  const inviteCode = (params.get('room') || (hashMatch ? hashMatch[1] : '') || '').toUpperCase();
+
+  // Render an initial background preview board
+  const { letters } = generatePlayableBoard(getTodaySeedString());
+  state.letters = letters;
+  renderBoard();
+
+  if (inviteCode) {
+    config.arena = 'multi';
+    updateSetupButtons();
+    const invite = buildInviteLink(inviteCode);
+    populateShareFields(inviteCode);
+    const input = document.getElementById('join-room-input');
+    if (input) input.value = invite.url || inviteCode;
+    await authReadyPromise;
+    joinMultiplayerRoom(inviteCode);
+  } else {
+    updateSetupButtons();
+  }
+};
+</script>
+
+</body></html>
