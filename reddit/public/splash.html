@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Word Theft</title>
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="modulepreload" href="splash.js">
+  </head>
+  <body class="h-[100dvh] overflow-hidden">
+    <main
+      class="h-full flex flex-col items-center justify-center gap-3 px-6 text-center bg-[radial-gradient(circle_at_50%_0%,#111827_0%,#070A12_70%)]"
+    >
+      <div
+        class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center font-black text-2xl text-slate-950 shadow-lg shadow-cyan-500/25"
+      >
+        W
+      </div>
+      <div>
+        <h1 class="text-2xl font-black tracking-tight text-white">
+          WORD THEFT
+        </h1>
+        <p class="text-xs text-slate-400 mt-0.5">
+          Trace words. Claim tiles. Steal your rival's.
+        </p>
+      </div>
+      <div class="rounded-xl bg-[#090D16] border border-amber-400/40 px-4 py-2">
+        <div
+          class="text-[9px] font-extrabold uppercase tracking-widest text-amber-300"
+        >
+          Today's Category
+        </div>
+        <div id="category" class="text-base font-black text-white">…</div>
+      </div>
+      <div id="leader" class="text-[11px] text-slate-400 min-h-[16px]"></div>
+      <button
+        id="start-btn"
+        type="button"
+        class="px-8 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-black text-sm uppercase tracking-wider shadow-lg shadow-cyan-500/25 hover:brightness-110 active:scale-[0.98] transition"
+      >
+        Play
+      </button>
+    </main>
+    <script src="splash.js" type="module"></script>
+  </body>
+</html>

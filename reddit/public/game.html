@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no"
+    >
+    <title>Word Theft</title>
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="modulepreload" href="game.js">
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Header -->
+      <header
+        class="px-4 pt-3.5 pb-2.5 flex items-center justify-between border-b border-slate-800/80 bg-[#070A12]/90 backdrop-blur-md sticky top-0 z-20"
+      >
+        <div class="flex items-center gap-2 min-w-0">
+          <div
+            class="w-8 h-8 shrink-0 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 font-black text-slate-950 text-sm"
+          >
+            W
+          </div>
+          <div class="min-w-0">
+            <h1
+              class="text-sm font-black tracking-wider uppercase text-white leading-none"
+            >
+              Word Theft
+            </h1>
+            <p
+              id="mode-label"
+              class="text-[10px] font-bold text-slate-400 mt-0.5 truncate"
+            >
+              Solo Conquest • Daily
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div
+            id="timer-pill"
+            class="px-3 py-1 rounded-full bg-slate-900 border border-slate-700 font-mono text-sm font-black text-amber-400 tracking-wider shadow-inner"
+          >
+            75.0s
+          </div>
+          <button
+            data-action="toggle-mute"
+            class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 active:scale-95 transition flex items-center justify-center"
+            title="Toggle Sound"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              id="icon-sound-on"
+              class="w-4 h-4 pointer-events-none"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M11 5L6 9H2v6h4l5 4V5zm4.54 3.46a5 5 0 010 7.07m2.83-9.9a9 9 0 010 12.73"
+              ></path>
+            </svg>
+            <svg
+              aria-hidden="true"
+              id="icon-sound-off"
+              class="w-4 h-4 hidden text-rose-400 pointer-events-none"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M11 5L6 9H2v6h4l5 4V5zm12 4l-6 6m0-6l6 6"
+              ></path>
+            </svg>
+          </button>
+          <button
+            data-action="open-setup"
+            class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-200 hover:bg-slate-800 active:scale-95 transition"
+            type="button"
+          >
+            Setup
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Playable Stage -->
+      <main class="flex-1 flex flex-col justify-between px-3.5 py-3 gap-2.5">
+        <!-- Territory HUD & Tug-of-War Bar -->
+        <section
+          class="bg-[#0F1624] border border-slate-800/90 rounded-2xl p-3 shadow-lg"
+        >
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <span
+                class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"
+              ></span>
+              <span
+                id="hud-left-label"
+                class="text-xs font-extrabold uppercase tracking-wider text-cyan-300"
+                >Tiles</span
+              >
+              <span
+                id="you-score"
+                class="font-mono text-lg font-black text-white"
+                >0</span
+              >
+            </div>
+            <div
+              class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
+            >
+              <span id="neutral-score">25</span> open
+            </div>
+            <div class="flex items-center gap-2 min-w-0">
+              <span
+                id="ai-score"
+                class="font-mono text-lg font-black text-white"
+                >0</span
+              >
+              <span
+                id="hud-right-label"
+                class="text-xs font-extrabold uppercase tracking-wider text-rose-400 truncate max-w-[110px]"
+                >Rival</span
+              >
+              <span
+                id="hud-right-dot"
+                class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"
+              ></span>
+            </div>
+          </div>
+
+          <div
+            class="h-2.5 w-full bg-slate-900 rounded-full overflow-hidden flex border border-slate-800"
+          >
+            <div
+              id="bar-you"
+              class="h-full bg-gradient-to-r from-cyan-500 to-cyan-300 transition-all duration-300"
+              style="width: 0%;"
+            ></div>
+            <div
+              id="bar-neutral"
+              class="h-full bg-slate-800/70 transition-all duration-300"
+              style="width: 100%;"
+            ></div>
+            <div
+              id="bar-ai"
+              class="h-full bg-gradient-to-l from-rose-500 to-rose-400 transition-all duration-300"
+              style="width: 0%;"
+            ></div>
+          </div>
+
+          <div
+            class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] min-h-[24px] gap-2"
+          >
+            <div id="ticker-text" class="text-slate-400 truncate flex-1">
+              Drag across connected letters to claim tiles!
+            </div>
+            <div
+              id="rival-status-badge"
+              class="hidden shrink-0 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider"
+            ></div>
+            <div
+              id="words-count"
+              class="font-mono text-[10px] font-bold text-slate-400 shrink-0"
+            >
+              0 words
+            </div>
+          </div>
+        </section>
+
+        <!-- Live Word Drag Indicator Pill -->
+        <section class="flex items-center justify-center min-h-[42px] relative">
+          <div
+            id="drag-pill"
+            class="px-4 py-1.5 rounded-full bg-[#111827] border border-slate-700/90 flex items-center gap-2.5 shadow-md transition-all duration-150"
+          >
+            <span
+              id="drag-word"
+              class="font-mono text-base font-black tracking-[0.18em] text-slate-500"
+              >DRAG TO SPELL</span
+            >
+            <span
+              id="drag-badge"
+              class="hidden text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full"
+            ></span>
+          </div>
+          <div
+            id="bonus-floater"
+            class="pointer-events-none absolute -top-2 right-6 font-mono text-xs font-black text-emerald-400 hidden"
+          ></div>
+        </section>
+
+        <!-- 5x5 Interactive Grid + SVG Path Overlay -->
+        <section
+          class="relative w-full aspect-square max-w-[410px] mx-auto my-auto"
+        >
+          <div
+            id="board-wrap"
+            class="relative w-full h-full p-1.5 rounded-3xl bg-[#0B111E] border border-slate-800/90 shadow-2xl"
+          >
+            <svg
+              aria-hidden="true"
+              id="drag-svg"
+              class="absolute inset-0 w-full h-full pointer-events-none z-10"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+            ></svg>
+            <div
+              id="grid-cells"
+              class="grid grid-cols-5 grid-rows-5 gap-2 w-full h-full relative z-0"
+            ></div>
+          </div>
+        </section>
+
+        <footer class="text-center px-2 pb-1">
+          <p id="rule-hint" class="text-[11px] text-slate-400 leading-snug">
+            Release to auto-claim. Conquer all
+            <strong class="text-cyan-300">25 tiles</strong> to clear each Wave!
+          </p>
+        </footer>
+      </main>
+
+      <!-- Floating Toast -->
+      <div
+        id="toast"
+        class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-200 opacity-0 -translate-y-2"
+      >
+        <div
+          id="toast-inner"
+          class="px-4 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-white text-xs font-bold shadow-2xl whitespace-nowrap"
+        ></div>
+      </div>
+
+      <!-- Setup / Match Launch Modal -->
+      <div
+        id="setup-modal"
+        class="fixed inset-0 z-40 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+      >
+        <div
+          class="bg-[#111827] w-full max-w-[380px] rounded-3xl p-5 border border-slate-700/80 shadow-2xl anim-modal max-h-[92dvh] overflow-y-auto"
+        >
+          <div class="text-center mb-3">
+            <div
+              class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 font-black text-xl shadow-lg shadow-cyan-500/25 mb-2"
+            >
+              W
+            </div>
+            <h2 class="text-xl font-black text-white tracking-tight">
+              WORD THEFT
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Real-Time Territory Word Battle
+            </p>
+          </div>
+
+          <!-- Daily Category -->
+          <div
+            class="mb-3.5 rounded-xl bg-[#090D16] border border-amber-400/40 px-3 py-2.5 text-center"
+          >
+            <div
+              class="text-[9px] font-extrabold uppercase tracking-widest text-amber-300"
+            >
+              Today's Category
+            </div>
+            <div
+              data-category-label
+              class="text-base font-black text-white mt-0.5"
+            >
+              …
+            </div>
+            <p class="text-[10px] text-slate-400 leading-snug mt-0.5">
+              Category words add <strong class="text-amber-300">+3s</strong> in
+              Solo and <strong class="text-amber-300">+2 strength</strong> in
+              1v1.
+            </p>
+            <div
+              id="category-count"
+              class="text-[10px] font-bold text-cyan-300 mt-0.5"
+            ></div>
+          </div>
+
+          <!-- Game Mode Selector -->
+          <div class="mb-3.5">
+            <div
+              class="block text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1.5"
+            >
+              Game Mode
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button
+                id="arena-solo"
+                data-action="arena"
+                data-arena="solo"
+                type="button"
+                class="py-2.5 px-2 rounded-xl border border-slate-800 bg-[#090D16] text-slate-400 text-xs font-black transition"
+              >
+                Solo
+              </button>
+              <button
+                id="arena-rival"
+                data-action="arena"
+                data-arena="rival"
+                type="button"
+                class="py-2.5 px-2 rounded-xl border border-slate-800 bg-[#090D16] text-slate-400 text-xs font-black transition"
+              >
+                1v1 Bot
+              </button>
+              <button
+                id="arena-multi"
+                data-action="arena"
+                data-arena="multi"
+                type="button"
+                class="py-2.5 px-2 rounded-xl border border-slate-800 bg-[#090D16] text-slate-400 text-xs font-black transition"
+              >
+                1v1 Redditor
+              </button>
+            </div>
+          </div>
+
+          <!-- Board Seed Selector (Solo & 1v1 Bot) -->
+          <div id="seed-selector-section" class="mb-3.5 hidden">
+            <div
+              class="block text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1.5"
+            >
+              Board Seed
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                id="opt-daily"
+                data-action="mode"
+                data-mode="daily"
+                type="button"
+                class="py-2.5 px-3 rounded-xl border border-cyan-400 bg-cyan-500/20 text-cyan-200 text-xs font-black transition"
+              >
+                Daily Board
+              </button>
+              <button
+                id="opt-random"
+                data-action="mode"
+                data-mode="random"
+                type="button"
+                class="py-2.5 px-3 rounded-xl border border-slate-800 bg-[#090D16] text-slate-400 text-xs font-black transition"
+              >
+                Random Board
+              </button>
+            </div>
+          </div>
+
+          <!-- Solo Mode Brief + Daily Leaderboard -->
+          <div id="solo-info-section" class="mb-4 hidden space-y-2">
+            <div
+              class="rounded-xl bg-[#090D16] border border-amber-500/30 p-3 text-left"
+            >
+              <div class="flex items-center justify-between mb-1">
+                <span
+                  class="text-[10px] font-black uppercase tracking-wider text-amber-400"
+                  >Solo Conquest Rules</span
+                >
+                <span class="text-[10px] font-mono font-bold text-cyan-300"
+                  >+10s / Wave</span
+                >
+              </div>
+              <p class="text-[11px] text-slate-300 leading-relaxed">
+                Claim all <strong class="text-white">25 tiles</strong> to clear
+                each Wave and earn bonus time. Break
+                <strong class="text-amber-300">amber lock tiles</strong> using
+                strictly longer words! Daily Board runs post to today's
+                leaderboard.
+              </p>
+            </div>
+            <div class="rounded-xl bg-[#090D16] border border-slate-800 p-3">
+              <div class="flex items-center justify-between mb-1.5">
+                <span
+                  class="text-[10px] font-black uppercase tracking-wider text-cyan-300"
+                  >Today's Top Thieves</span
+                >
+                <span
+                  id="my-best"
+                  class="text-[10px] font-mono font-bold text-slate-400"
+                ></span>
+              </div>
+              <div id="setup-leaderboard" class="space-y-1"></div>
+            </div>
+          </div>
+
+          <!-- Difficulty Selector (1v1 Bot Only) -->
+          <div id="rival-diff-section" class="mb-4 hidden">
+            <div
+              class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1.5 text-center"
+            >
+              Select Bot Difficulty
+            </div>
+            <div
+              class="grid grid-cols-3 gap-1.5 p-1 bg-[#090D16] border border-slate-800 rounded-xl"
+            >
+              <button
+                data-action="difficulty"
+                data-difficulty="chill"
+                id="diff-chill"
+                type="button"
+                class="py-2 px-1 rounded-lg text-slate-400 transition flex flex-col items-center"
+              >
+                <span class="text-xs font-extrabold pointer-events-none"
+                  >Chill</span
+                >
+                <span
+                  class="text-[9px] font-mono opacity-75 mt-0.5 pointer-events-none"
+                  >~11s / word</span
+                >
+              </button>
+              <button
+                data-action="difficulty"
+                data-difficulty="rival"
+                id="diff-rival"
+                type="button"
+                class="py-2 px-1 rounded-lg bg-cyan-500 text-slate-950 transition flex flex-col items-center shadow"
+              >
+                <span class="text-xs font-extrabold pointer-events-none"
+                  >Rival</span
+                >
+                <span
+                  class="text-[9px] font-mono opacity-75 mt-0.5 pointer-events-none"
+                  >~8s / word</span
+                >
+              </button>
+              <button
+                data-action="difficulty"
+                data-difficulty="brutal"
+                id="diff-brutal"
+                type="button"
+                class="py-2 px-1 rounded-lg text-slate-400 transition flex flex-col items-center"
+              >
+                <span class="text-xs font-extrabold pointer-events-none"
+                  >Brutal</span
+                >
+                <span
+                  class="text-[9px] font-mono opacity-75 mt-0.5 pointer-events-none"
+                  >~5.5s / word</span
+                >
+              </button>
+            </div>
+          </div>
+
+          <!-- 1v1 Redditor Lobby -->
+          <div id="multi-lobby-section" class="mb-2 hidden">
+            <div
+              id="multi-waiting-box"
+              class="bg-[#090D16] border border-emerald-500/40 rounded-2xl p-3.5 text-center space-y-2.5 mb-3"
+            >
+              <div class="flex items-center justify-between">
+                <span
+                  id="multi-status-pill"
+                  class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-300"
+                  >Your Challenge</span
+                >
+                <button
+                  data-action="create-room"
+                  type="button"
+                  class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 hover:text-cyan-300 transition"
+                >
+                  ↻ New Room
+                </button>
+              </div>
+              <div class="flex items-center justify-center gap-2.5">
+                <div
+                  id="multi-room-code-display"
+                  class="font-mono text-2xl font-black tracking-[0.25em] text-white"
+                >
+                  ------
+                </div>
+                <button
+                  data-action="copy-code"
+                  type="button"
+                  class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-cyan-300 font-black text-[10px] uppercase tracking-wider hover:bg-slate-700 active:scale-95 transition"
+                >
+                  Copy
+                </button>
+              </div>
+              <button
+                data-action="share-invite"
+                type="button"
+                class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-xs uppercase tracking-wider hover:brightness-110 active:scale-[0.98] transition"
+              >
+                Share Challenge
+              </button>
+              <div
+                id="multi-waiting-sub"
+                class="text-[10px] text-slate-400 leading-snug"
+              >
+                Create a room and share it. The match starts when someone joins.
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span
+                  class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400"
+                  >Open Challenges</span
+                >
+                <button
+                  data-action="refresh-lobby"
+                  type="button"
+                  class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 hover:text-cyan-300 transition"
+                >
+                  ↻ Refresh
+                </button>
+              </div>
+              <div id="lobby-list" class="space-y-1.5"></div>
+
+              <div class="relative flex items-center justify-center pt-1">
+                <div class="border-t border-slate-800 w-full"></div>
+                <span
+                  class="bg-[#111827] px-2 text-[10px] font-bold uppercase text-slate-500 whitespace-nowrap"
+                  >or enter a code</span
+                >
+                <div class="border-t border-slate-800 w-full"></div>
+              </div>
+              <div class="flex gap-2">
+                <input
+                  id="join-room-input"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Room code"
+                  class="flex-1 min-w-0 bg-[#090D16] border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs font-mono font-bold text-white placeholder-slate-500 outline-none select-text"
+                >
+                <button
+                  data-action="join-room"
+                  type="button"
+                  class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-cyan-300 font-black text-xs uppercase tracking-wider hover:bg-slate-700 active:scale-95 transition shrink-0"
+                >
+                  Join
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button
+            id="btn-start-match"
+            data-action="start"
+            type="button"
+            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-black text-sm uppercase tracking-wider shadow-lg shadow-cyan-500/25 hover:brightness-110 active:scale-[0.98] transition"
+          >
+            Start 75s Solo Run
+          </button>
+        </div>
+      </div>
+
+      <!-- End-of-Match Summary Modal -->
+      <div
+        id="end-modal"
+        class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+      >
+        <div
+          class="bg-[#111827] w-full max-w-[360px] rounded-3xl p-5 border border-slate-700/80 shadow-2xl anim-modal text-center max-h-[92dvh] overflow-y-auto"
+        >
+          <div
+            id="end-icon"
+            class="inline-flex items-center justify-center w-14 h-14 rounded-2xl text-3xl mb-2"
+          ></div>
+          <h2
+            id="end-title"
+            class="text-2xl font-black text-white tracking-tight"
+          >
+            Match Over
+          </h2>
+          <p id="end-sub" class="text-xs text-slate-400 mt-1 mb-4"></p>
+
+          <div class="grid grid-cols-3 gap-2 mb-4">
+            <div
+              class="bg-cyan-500/15 border border-cyan-500/40 rounded-xl py-2.5 px-1"
+            >
+              <div
+                id="end-you"
+                class="font-mono text-xl font-black text-cyan-300"
+              >
+                0
+              </div>
+              <div
+                id="end-stat1-lbl"
+                class="text-[10px] font-bold uppercase text-slate-400 mt-0.5"
+              >
+                You
+              </div>
+            </div>
+            <div
+              id="end-card2"
+              class="bg-rose-500/15 border border-rose-500/40 rounded-xl py-2.5 px-1"
+            >
+              <div
+                id="end-ai"
+                class="font-mono text-xl font-black text-rose-300"
+              >
+                0
+              </div>
+              <div
+                id="end-stat2-lbl"
+                class="text-[10px] font-bold uppercase text-slate-400 mt-0.5 truncate"
+              >
+                Rival
+              </div>
+            </div>
+            <div
+              class="bg-slate-900 border border-slate-800 rounded-xl py-2.5 px-1"
+            >
+              <div
+                id="end-steals"
+                class="font-mono text-xl font-black text-amber-400"
+              >
+                0
+              </div>
+              <div
+                id="end-stat3-lbl"
+                class="text-[10px] font-bold uppercase text-slate-400 mt-0.5"
+              >
+                Steals
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="bg-[#090D16] border border-slate-800 rounded-xl p-3 mb-4 text-left space-y-1.5 text-xs"
+          >
+            <div class="flex justify-between">
+              <span class="text-slate-400">Longest Word</span
+              ><span id="end-longest" class="font-mono font-bold text-white"
+                >—</span
+              >
+            </div>
+            <div class="flex justify-between">
+              <span id="end-best-lbl" class="text-slate-400"
+                >Best Single Steal</span
+              ><span
+                id="end-best-steal"
+                class="font-mono font-bold text-emerald-400"
+                >—</span
+              >
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Total Words Played</span
+              ><span
+                id="end-total-words"
+                class="font-mono font-bold text-slate-200"
+                >0</span
+              >
+            </div>
+          </div>
+
+          <div
+            id="end-leaderboard-box"
+            class="hidden bg-[#090D16] border border-cyan-500/30 rounded-xl p-3 mb-4 text-left"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span
+                class="text-[10px] font-black uppercase tracking-wider text-cyan-300"
+                >Today's Top Thieves</span
+              >
+              <span
+                id="end-rank"
+                class="text-[10px] font-bold text-slate-300"
+              ></span>
+            </div>
+            <div id="end-leaderboard" class="space-y-1"></div>
+          </div>
+
+          <div id="end-diff-section" class="mb-4">
+            <div
+              class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1.5"
+            >
+              Bot Difficulty
+            </div>
+            <div
+              class="grid grid-cols-3 gap-1.5 p-1 bg-[#090D16] border border-slate-800 rounded-xl"
+            >
+              <button
+                data-action="difficulty"
+                data-difficulty="chill"
+                id="end-diff-chill"
+                type="button"
+                class="py-1.5 px-1 rounded-lg text-slate-400 transition text-xs font-extrabold"
+              >
+                Chill
+              </button>
+              <button
+                data-action="difficulty"
+                data-difficulty="rival"
+                id="end-diff-rival"
+                type="button"
+                class="py-1.5 px-1 rounded-lg bg-cyan-500 text-slate-950 transition text-xs font-extrabold"
+              >
+                Rival
+              </button>
+              <button
+                data-action="difficulty"
+                data-difficulty="brutal"
+                id="end-diff-brutal"
+                type="button"
+                class="py-1.5 px-1 rounded-lg text-slate-400 transition text-xs font-extrabold"
+              >
+                Brutal
+              </button>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button
+              id="btn-end-rematch"
+              data-action="play-again"
+              type="button"
+              class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-black text-xs uppercase tracking-wider hover:brightness-110 active:scale-95 transition shadow-lg shadow-cyan-500/20"
+            >
+              Play Again
+            </button>
+            <button
+              data-action="share-result"
+              type="button"
+              class="py-3 px-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-black text-xs uppercase tracking-wider hover:bg-emerald-500/30 active:scale-95 transition"
+            >
+              Copy
+            </button>
+            <button
+              data-action="end-setup"
+              type="button"
+              class="py-3 px-3.5 rounded-2xl bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs hover:bg-slate-700 active:scale-95 transition"
+            >
+              Setup
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="game.js" type="module"></script>
+  </body>
+</html>

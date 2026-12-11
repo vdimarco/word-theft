@@ -1,0 +1,39 @@
+{
+  "private": true,
+  "name": "word-theft",
+  "version": "0.0.0",
+  "license": "BSD-3-Clause",
+  "type": "module",
+  "scripts": {
+    "build": "npm run build:words && npm run build:css && npm run build:fonts && npm run build:client -- --metafile=dist/client.meta.json --minify && npm run build:server -- --metafile=dist/server.meta.json --minify",
+    "build:client": "esbuild --bundle --log-level=warning --sourcemap=linked --target=es2023 --format=esm --outdir=public --platform=browser src/client/splash.ts src/client/game.js",
+    "build:server": "esbuild --bundle --log-level=warning --sourcemap=linked --target=es2023 --format=cjs --outdir=dist/server --platform=node --loader:.txt=text src/server/index.ts",
+    "clean": "rm -rf dist/ public/*.js* public/styles.css public/fonts.css public/fonts/ public/words.txt",
+    "format": "npm run lint -- --fix",
+    "lint": "biome check --error-on-warnings",
+    "playtest": "devvit playtest",
+    "test": "npm run test:types && npm run lint && npm run test:unit && npm run build",
+    "test:types": "tsc --build",
+    "test:unit": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test src/**/*.test.ts",
+    "publish": "npm run clean && npm run build && devvit publish",
+    "watch": "sh -c 'trap \"kill 0\" exit; npm run build:css -- --watch& npm run build:client -- --watch=forever& npm run build:server -- --watch=forever& wait' --",
+    "build:words": "node scripts/build-words.mjs && cp NOTICE-SCOWL.txt public/words-LICENSE.txt",
+    "build:css": "tailwindcss --config tailwind.config.cjs --input src/styles/tailwind.css --output public/styles.css --minify",
+    "build:fonts": "esbuild --bundle --log-level=warning --loader:.woff2=file --loader:.woff=file --asset-names=fonts/[name]-[hash] --outfile=public/fonts.css src/styles/fonts.css"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@devvit/web": "0.15.7",
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@types/node": "24.19.4",
+    "devvit": "0.15.7",
+    "esbuild": "0.28.2",
+    "tailwindcss": "^3.4.19",
+    "typescript": "7.0.2",
+    "wordlist-english": "^1.2.1"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

@@ -1,0 +1,9 @@
+/node_modules/
+/dist/
+/public/*.js*
+/.env
+/public/styles.css
+/public/fonts.css
+/public/fonts/
+/public/words.txt
+/public/words-LICENSE.txt
